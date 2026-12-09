@@ -156,5 +156,7 @@
  "taverna.chiave.prova": "Testing the key…",
  "taverna.chiave.ok": "Done: the master is ready.",
  "taverna.chiave.errore": "The key doesn't work:",
- "taverna.chiave.vuota": "Paste the key first."
+ "taverna.chiave.vuota": "Paste the key first.",
+ "taverna.ritratto.nuovo": "New portrait",
+ "taverna.ritratto.scrivo": "The master is describing the portrait…"
 }

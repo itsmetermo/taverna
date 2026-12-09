@@ -6,6 +6,7 @@ import { linguaCorrente, t } from "../i18n.js";
 import { elenco as elencoSistemi, testo } from "../sistemi.js";
 import { risorsa } from "../risorse.js";
 import { carica as caricaRegole } from "../taverna/regole.js";
+import { scriviRitratto } from "../taverna/ritratto.js";
 import { immagine, descrizioneRitratto } from "../taverna/immagini.js";
 import { passoClasse } from "./taverna-classe.js";
 
@@ -183,7 +184,8 @@ export default async function crea(main) {
     const classe = { nome: stato.classe.propria ? stato.classe.nome : testo(stato.classe.nome), descrizione: stato.classe.propria ? stato.classe.concetto : testo(stato.classe.concetto) };
     const pg = { nome: stato.nome.trim(), genere: stato.genere, aspetto: stato.aspetto ?? "", storia: stato.storia ?? "", classe,
       concetto: classe.descrizione, attributi: stato.classe.attributi };
-    pg.ritratto = stato.pgSalvato?.ritratto || descrizioneRitratto(pg, mondo.stile);
+    root.replaceChildren(el("div", { class: "tv-benvenuto" }, el("p", { class: "tv-sotto" }, t("taverna.ritratto.scrivo"))));
+    pg.ritratto = stato.pgSalvato?.ritratto || await scriviRitratto(pg, mondo.stile);
     const compagno = stato.compagno?.tipo === "nessuno" ? null : stato.compagno;
     const nomeMondo = testo(mondo.nome) || t("taverna.crea.tuo_mondo");
     root.replaceChildren(el("div", { class: "tv-benvenuto" }, immagine(pg.ritratto, { alt: "", iniziali: pg.nome.slice(0, 2) }),

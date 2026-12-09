@@ -156,5 +156,7 @@
  "taverna.chiave.prova": "Provo la chiave…",
  "taverna.chiave.ok": "Fatto: il master è pronto.",
  "taverna.chiave.errore": "La chiave non funziona:",
- "taverna.chiave.vuota": "Incolla prima la chiave."
+ "taverna.chiave.vuota": "Incolla prima la chiave.",
+ "taverna.ritratto.nuovo": "Nuovo ritratto",
+ "taverna.ritratto.scrivo": "Il master sta descrivendo il ritratto…"
 }

@@ -91,5 +91,5 @@ export function immagine(descrizione, { classe = "", alt = "", iniziali = "", ge
 /** Descrizione per il ritratto di un personaggio, nello stile del mondo. */
 export function descrizioneRitratto(pg, stile = "") {
   const genere = pg.genere === "donna" ? "woman" : pg.genere === "uomo" ? "man" : "person";
-  return `portrait of a ${genere}, ${pg.classe?.nome ?? pg.concetto ?? ""}, ${pg.aspetto ?? ""}, ${stile}, head and shoulders, dramatic light, detailed oil painting`;
+  return `portrait of a ${genere}, ${pg.aspetto ?? ""}, ${pg.classe?.nome ?? pg.concetto ?? ""}, ${stile}, dramatic light, detailed digital painting`;
 }

@@ -34,6 +34,7 @@ export default async function partita(main, id, avviaSubito = false) {
   const altoparlante = voce.disponibile() ? el("button", { class: "tv-icona tv-muto", type: "button", id: "tv-voce",
     "aria-pressed": String(voceAccesa), "aria-label": t("taverna.voce"),
     onclick: () => {
+      voce.sblocca();
       voceAccesa = !voceAccesa;
       try { localStorage.setItem(CHIAVE_VOCE, voceAccesa ? "1" : "0"); } catch { /* resta solo per questa visita */ }
       altoparlante.setAttribute("aria-pressed", String(voceAccesa));

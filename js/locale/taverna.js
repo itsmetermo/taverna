@@ -34,7 +34,7 @@ function pulisciGiocatori(elenco, regole) {
   return elenco.map((g) => {
     const scheda = schedaVuota(regole, {
       nome: testo(g?.nome, 40), concetto: testo(g?.concetto, 200), aspetto: testo(g?.aspetto, 400), storia: testo(g?.storia, 1500),
-      genere: ["uomo", "donna", "altro"].includes(g?.genere) ? g.genere : "", ritratto: testo(g?.ritratto, 300),
+      genere: ["uomo", "donna", "altro"].includes(g?.genere) ? g.genere : "", ritratto: testo(g?.ritratto, 500),
       classe: g?.classe && typeof g.classe === "object" ? { nome: testo(g.classe.nome, 60), descrizione: testo(g.classe.descrizione, 400) } : null,
     });
     if (!scheda.nome) throw new ErroreTaverna("Ogni personaggio ha bisogno di un nome");
@@ -91,6 +91,7 @@ export async function aggiorna(id, d) {
     const g = p.giocatori[Number(d.giocatore)];
     if (!g) throw new ErroreTaverna("Personaggio non trovato");
     for (const k of ["concetto", "aspetto", "storia"]) if (typeof d[k] === "string") g[k] = testo(d[k], k === "storia" ? 1500 : 400);
+    if (typeof d.ritratto === "string") g.ritratto = testo(d.ritratto, 500) || g.ritratto;
     for (const r of regole.risorse) {
       if (d.risorse?.[r.id] === undefined) continue;
       const v = Number(d.risorse[r.id]);
