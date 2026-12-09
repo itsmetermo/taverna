@@ -1,0 +1,88 @@
+{
+  "id": "blades",
+  "nome": {
+    "it": "Blades in the Dark",
+    "en": "Blades in the Dark"
+  },
+  "dadi": [
+    6
+  ],
+  "risorse": [
+    {
+      "id": "calore",
+      "nome": {
+        "it": "Calore",
+        "en": "Heat"
+      },
+      "min": 0,
+      "max": 9,
+      "iniziale": 0
+    },
+    {
+      "id": "ricercati",
+      "nome": {
+        "it": "Livello di ricerca",
+        "en": "Wanted level"
+      },
+      "min": 0,
+      "max": 4,
+      "iniziale": 0
+    }
+  ],
+  "iniziativa": {
+    "it": "Riflettori",
+    "en": "Spotlight"
+  },
+  "statisticheMostro": [
+    {
+      "id": "livello",
+      "nome": {
+        "it": "Livello",
+        "en": "Tier"
+      }
+    },
+    {
+      "id": "scala",
+      "nome": {
+        "it": "Scala",
+        "en": "Scale"
+      }
+    },
+    {
+      "id": "qualita",
+      "nome": {
+        "it": "Qualità",
+        "en": "Quality"
+      }
+    },
+    {
+      "id": "orologio",
+      "nome": {
+        "it": "Orologio",
+        "en": "Clock"
+      }
+    }
+  ],
+  "prontuario": [
+    {
+      "titolo": {
+        "it": "Tiro d'azione",
+        "en": "Action roll"
+      },
+      "testo": {
+        "it": "Si tirano tanti d6 quanto il punteggio d'azione e si tiene il più alto: 6 successo pieno, 4–5 successo con conseguenze, 1–3 fallimento. Due 6: critico. Con 0 dadi se ne tirano 2 e si tiene il più basso.",
+        "en": "Roll d6s equal to the action rating and keep the highest: 6 full success, 4–5 partial success, 1–3 bad outcome. Two 6s: critical. With 0 dice roll 2 and keep the lowest."
+      }
+    },
+    {
+      "titolo": {
+        "it": "Posizione ed effetto",
+        "en": "Position and effect"
+      },
+      "testo": {
+        "it": "Prima del tiro il master indica la posizione (controllata, rischiosa, disperata) e l'effetto (limitato, standard, grande).",
+        "en": "Before the roll the GM sets position (controlled, risky, desperate) and effect (limited, standard, great)."
+      }
+    }
+  ]
+}

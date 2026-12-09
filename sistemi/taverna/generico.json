@@ -1,0 +1,165 @@
+{
+ "id": "generico",
+ "meccanica": "d20",
+ "attributi": [
+  {
+   "id": "forza",
+   "nome": {
+    "it": "Forza",
+    "en": "Might"
+   },
+   "iniziale": 2
+  },
+  {
+   "id": "agilita",
+   "nome": {
+    "it": "Agilità",
+    "en": "Agility"
+   },
+   "iniziale": 1
+  },
+  {
+   "id": "mente",
+   "nome": {
+    "it": "Mente",
+    "en": "Mind"
+   },
+   "iniziale": 1
+  },
+  {
+   "id": "presenza",
+   "nome": {
+    "it": "Presenza",
+    "en": "Presence"
+   },
+   "iniziale": 0
+  }
+ ],
+ "risorse": [
+  {
+   "id": "pf",
+   "nome": {
+    "it": "PF",
+    "en": "HP"
+   },
+   "max": 12,
+   "iniziale": 12,
+   "verso": "giu"
+  }
+ ],
+ "difficolta": {
+  "facile": 10,
+  "normale": 13,
+  "difficile": 16
+ },
+ "regole": {
+  "it": "d20 + attributo contro la difficoltà (10 facile, 13 normale, 16 difficile). 20 naturale: critico; 1 naturale: disastro. Vantaggio: tira 2d20 e tieni il più alto; svantaggio il più basso. A 0 PF il personaggio è fuori gioco finché qualcuno non lo cura. Si sale di livello dopo una missione importante: +3 PF massimi e +1 a un attributo (massimo +5).",
+  "en": "d20 + attribute against difficulty (10 easy, 13 normal, 16 hard). Natural 20: critical; natural 1: disaster. Advantage: roll 2d20 keep highest; disadvantage keep lowest. At 0 HP the character is out until healed. Level up after a major quest: +3 max HP and +1 to one attribute (max +5)."
+ },
+ "classi": [
+  {
+   "id": "guerriero",
+   "nome": {
+    "it": "Guerriero",
+    "en": "Warrior"
+   },
+   "concetto": {
+    "it": "Combattente robusto",
+    "en": "Sturdy fighter"
+   },
+   "attributi": {
+    "forza": 3,
+    "agilita": 1,
+    "mente": 0,
+    "presenza": 0
+   }
+  },
+  {
+   "id": "ladro",
+   "nome": {
+    "it": "Ladro",
+    "en": "Thief"
+   },
+   "concetto": {
+    "it": "Ladro agile e furtivo",
+    "en": "Nimble, sneaky thief"
+   },
+   "attributi": {
+    "forza": 0,
+    "agilita": 3,
+    "mente": 1,
+    "presenza": 0
+   }
+  },
+  {
+   "id": "mago",
+   "nome": {
+    "it": "Mago",
+    "en": "Mage"
+   },
+   "concetto": {
+    "it": "Studioso di magia",
+    "en": "Student of magic"
+   },
+   "attributi": {
+    "forza": -1,
+    "agilita": 1,
+    "mente": 3,
+    "presenza": 1
+   }
+  },
+  {
+   "id": "bardo",
+   "nome": {
+    "it": "Bardo",
+    "en": "Bard"
+   },
+   "concetto": {
+    "it": "Affascinante oratore e musico",
+    "en": "Charming speaker and musician"
+   },
+   "attributi": {
+    "forza": 0,
+    "agilita": 1,
+    "mente": 0,
+    "presenza": 3
+   }
+  },
+  {
+   "id": "guaritore",
+   "nome": {
+    "it": "Guaritore",
+    "en": "Healer"
+   },
+   "concetto": {
+    "it": "Guaritore, sacerdote o erborista",
+    "en": "Healer, priest or herbalist"
+   },
+   "attributi": {
+    "forza": 0,
+    "agilita": 0,
+    "mente": 2,
+    "presenza": 2
+   }
+  }
+ ],
+ "nomi": [
+  "Aldric",
+  "Brenna",
+  "Corvin",
+  "Elara",
+  "Thorin",
+  "Lyra",
+  "Garrick",
+  "Isolde",
+  "Fenwick",
+  "Mira",
+  "Rowan",
+  "Seraphine",
+  "Tobias",
+  "Wren",
+  "Kael",
+  "Nessa"
+ ],
+ "risorseMaster": []
+}

@@ -1,0 +1,182 @@
+{
+ "id": "pirate_borg",
+ "meccanica": "d20",
+ "attributi": [
+  {
+   "id": "forza",
+   "nome": {
+    "it": "Forza",
+    "en": "Strength"
+   },
+   "iniziale": 1
+  },
+  {
+   "id": "agilita",
+   "nome": {
+    "it": "Agilità",
+    "en": "Agility"
+   },
+   "iniziale": 2
+  },
+  {
+   "id": "presenza",
+   "nome": {
+    "it": "Presenza",
+    "en": "Presence"
+   },
+   "iniziale": 0
+  },
+  {
+   "id": "robustezza",
+   "nome": {
+    "it": "Robustezza",
+    "en": "Toughness"
+   },
+   "iniziale": 1
+  },
+  {
+   "id": "spirito",
+   "nome": {
+    "it": "Spirito",
+    "en": "Spirit"
+   },
+   "iniziale": -1
+  }
+ ],
+ "risorse": [
+  {
+   "id": "pf",
+   "nome": {
+    "it": "PF",
+    "en": "HP"
+   },
+   "max": 8,
+   "iniziale": 8,
+   "verso": "giu"
+  },
+  {
+   "id": "fortuna",
+   "nome": {
+    "it": "Fortuna del diavolo",
+    "en": "Devil's Luck"
+   },
+   "max": 3,
+   "iniziale": 2,
+   "verso": "giu"
+  }
+ ],
+ "difficolta": {
+  "facile": 10,
+  "normale": 12,
+  "difficile": 14
+ },
+ "regole": {
+  "it": "Pirate Borg semplificato. Prova: d20 + abilità contro un Grado di Difficoltà (10 facile, 12 normale, 14 difficile). 20 naturale: successo critico; 1 naturale: fallimento disastroso (l'arma si rompe, cade in mare...). Attacco in mischia con Forza, a distanza con Presenza, difesa con Agilità. Fortuna del diavolo: si spende per ritirare o ridurre un danno. Nemici: quando cade il capo o metà del gruppo il master tira il Morale. A 0 PF il personaggio è a terra; sotto 0 muore. Mondo cupo, ironico e violento: oro, rum, maledizioni e non morti.",
+  "en": "Simplified Pirate Borg. Check: d20 + ability vs a Difficulty Rating (10 easy, 12 normal, 14 hard). Natural 20: critical success; natural 1: fumble (weapon breaks, you fall overboard...). Melee attacks with Strength, ranged with Presence, defence with Agility. Devil's Luck: spend to reroll or reduce damage. Enemies: when the leader or half the group falls the GM rolls Morale. At 0 HP the character is down; below 0 they die. Grim, ironic, violent world: gold, rum, curses and undead."
+ },
+ "classi": [
+  {
+   "id": "bruto",
+   "nome": {
+    "it": "Bruto",
+    "en": "Brute"
+   },
+   "concetto": {
+    "it": "Bruto di bordo, pugni come ancore",
+    "en": "Ship's brute, fists like anchors"
+   },
+   "attributi": {
+    "forza": 3,
+    "agilita": 0,
+    "presenza": -1,
+    "robustezza": 2,
+    "spirito": -1
+   }
+  },
+  {
+   "id": "bucaniere",
+   "nome": {
+    "it": "Bucaniere",
+    "en": "Buccaneer"
+   },
+   "concetto": {
+    "it": "Bucaniere con moschetto e polvere da sparo",
+    "en": "Buccaneer with musket and powder"
+   },
+   "attributi": {
+    "forza": 1,
+    "agilita": 1,
+    "presenza": 2,
+    "robustezza": 0,
+    "spirito": -1
+   }
+  },
+  {
+   "id": "spadaccino",
+   "nome": {
+    "it": "Spadaccino",
+    "en": "Swashbuckler"
+   },
+   "concetto": {
+    "it": "Spadaccino che danza sui pennoni",
+    "en": "Swashbuckler dancing on the yards"
+   },
+   "attributi": {
+    "forza": 1,
+    "agilita": 3,
+    "presenza": 0,
+    "robustezza": 0,
+    "spirito": -1
+   }
+  },
+  {
+   "id": "strega",
+   "nome": {
+    "it": "Strega del mare",
+    "en": "Sea witch"
+   },
+   "concetto": {
+    "it": "Strega del mare con un patto oscuro",
+    "en": "Sea witch bound by a dark pact"
+   },
+   "attributi": {
+    "forza": -1,
+    "agilita": 0,
+    "presenza": 1,
+    "robustezza": 0,
+    "spirito": 3
+   }
+  },
+  {
+   "id": "mozzo",
+   "nome": {
+    "it": "Mozzo fortunato",
+    "en": "Lucky deckhand"
+   },
+   "concetto": {
+    "it": "Mozzo con una fortuna sfacciata",
+    "en": "Deckhand with outrageous luck"
+   },
+   "attributi": {
+    "forza": 0,
+    "agilita": 2,
+    "presenza": 1,
+    "robustezza": 0,
+    "spirito": 0
+   }
+  }
+ ],
+ "nomi": [
+  "Barbagrigia",
+  "Anne Bonny",
+  "Jack Salsedine",
+  "Rosa dei Venti",
+  "Morgan il Rosso",
+  "Calico",
+  "Mary Tempesta",
+  "Bones",
+  "Lupo di Mare",
+  "Esmeralda"
+ ],
+ "risorseMaster": []
+}

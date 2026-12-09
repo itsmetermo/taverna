@@ -1,0 +1,22 @@
+{
+  "id": "pirate_borg",
+  "nome": { "it": "Pirate Borg", "en": "Pirate Borg" },
+  "dadi": [2, 4, 6, 8, 10, 12, 20],
+  "risorse": [],
+  "iniziativa": { "it": "Iniziativa (d6 di gruppo)", "en": "Initiative (group d6)" },
+  "statisticheMostro": [
+    { "id": "pf", "nome": { "it": "PF", "en": "HP" } },
+    { "id": "morale", "nome": { "it": "Morale", "en": "Morale" } },
+    { "id": "armatura", "nome": { "it": "Armatura", "en": "Armor" } },
+    { "id": "attacco", "nome": { "it": "Attacco", "en": "Attack" } },
+    { "id": "speciale", "nome": { "it": "Speciale", "en": "Special" } }
+  ],
+  "prontuario": [
+    { "titolo": { "it": "Prove", "en": "Tests" },
+      "testo": { "it": "d20 + abilità contro un Grado di Difficoltà: 12 è la prova normale, più alto per le prove difficili.",
+                 "en": "d20 + ability against a Difficulty Rating: 12 is normal, higher for hard tests." } },
+    { "titolo": { "it": "Morale dei nemici", "en": "Enemy morale" },
+      "testo": { "it": "Quando il capo cade o metà del gruppo è sconfitta, si tira 2d6 contro il Morale: se il risultato è più alto i nemici fuggono o si arrendono.",
+                 "en": "When the leader falls or half the group is down, roll 2d6 against Morale: if higher, enemies flee or surrender." } }
+  ]
+}

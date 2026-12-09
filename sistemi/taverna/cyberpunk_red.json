@@ -1,0 +1,216 @@
+{
+ "id": "cyberpunk_red",
+ "meccanica": "d10_critico",
+ "attributi": [
+  {
+   "id": "mischia",
+   "nome": {
+    "it": "Mischia (DES+abilità)",
+    "en": "Melee (DEX+skill)"
+   },
+   "iniziale": 12
+  },
+  {
+   "id": "sparare",
+   "nome": {
+    "it": "Sparare (RIF+abilità)",
+    "en": "Shooting (REF+skill)"
+   },
+   "iniziale": 13
+  },
+  {
+   "id": "furtivita",
+   "nome": {
+    "it": "Furtività",
+    "en": "Stealth"
+   },
+   "iniziale": 11
+  },
+  {
+   "id": "tecnica",
+   "nome": {
+    "it": "Tecnica",
+    "en": "Tech"
+   },
+   "iniziale": 10
+  },
+  {
+   "id": "persuasione",
+   "nome": {
+    "it": "Persuasione",
+    "en": "Persuasion"
+   },
+   "iniziale": 10
+  },
+  {
+   "id": "percezione",
+   "nome": {
+    "it": "Percezione",
+    "en": "Perception"
+   },
+   "iniziale": 11
+  }
+ ],
+ "risorse": [
+  {
+   "id": "pf",
+   "nome": {
+    "it": "PF",
+    "en": "HP"
+   },
+   "max": 35,
+   "iniziale": 35,
+   "verso": "giu"
+  },
+  {
+   "id": "pa",
+   "nome": {
+    "it": "PA corpo",
+    "en": "Body SP"
+   },
+   "max": 11,
+   "iniziale": 11,
+   "verso": "giu"
+  }
+ ],
+ "difficolta": {
+  "facile": 13,
+  "normale": 15,
+  "difficile": 17
+ },
+ "regole": {
+  "it": "Cyberpunk RED semplificato. Prova: statistica+abilità + 1d10 contro DV 13 (facile), 15 (normale), 17 (difficile); per sparare la DV dipende dalla distanza. 10 sul dado: se ne tira un altro e si somma; 1: se ne tira un altro e si sottrae. Danno di un'arma: 2d6-4d6; si toglie prima la PA (che scende di 1 a ogni colpo che passa). Sotto metà PF: Gravemente Ferito (-2 a tutto). A 0 PF: tiri contro la morte. Ruoli liberi (Solo, Netrunner, Tecnico, Medtech, Fixer, Rockerboy...).",
+  "en": "Simplified Cyberpunk RED. Check: stat+skill + 1d10 vs DV 13 (easy), 15 (normal), 17 (hard); for shooting DV depends on range. 10 on the die: roll again and add; 1: roll again and subtract. Weapon damage: 2d6-4d6; armor SP absorbs first (drops by 1 per penetrating hit). Below half HP: Seriously Wounded (-2 to everything). At 0 HP: death saves. Any role (Solo, Netrunner, Tech, Medtech, Fixer, Rockerboy...)."
+ },
+ "classi": [
+  {
+   "id": "solo",
+   "nome": {
+    "it": "Solo",
+    "en": "Solo"
+   },
+   "concetto": {
+    "it": "Solo: mercenario addestrato al combattimento",
+    "en": "Solo: combat-trained mercenary"
+   },
+   "attributi": {
+    "mischia": 14,
+    "sparare": 15,
+    "furtivita": 11,
+    "tecnica": 9,
+    "persuasione": 8,
+    "percezione": 12
+   }
+  },
+  {
+   "id": "netrunner",
+   "nome": {
+    "it": "Netrunner",
+    "en": "Netrunner"
+   },
+   "concetto": {
+    "it": "Netrunner che buca la Rete",
+    "en": "Netrunner who cracks the Net"
+   },
+   "attributi": {
+    "mischia": 9,
+    "sparare": 11,
+    "furtivita": 12,
+    "tecnica": 15,
+    "persuasione": 9,
+    "percezione": 12
+   }
+  },
+  {
+   "id": "tecnico",
+   "nome": {
+    "it": "Tecnico",
+    "en": "Tech"
+   },
+   "concetto": {
+    "it": "Tecnico che ripara e costruisce di tutto",
+    "en": "Tech who fixes and builds anything"
+   },
+   "attributi": {
+    "mischia": 10,
+    "sparare": 11,
+    "furtivita": 9,
+    "tecnica": 15,
+    "persuasione": 9,
+    "percezione": 12
+   }
+  },
+  {
+   "id": "medtech",
+   "nome": {
+    "it": "Medtech",
+    "en": "Medtech"
+   },
+   "concetto": {
+    "it": "Medtech che rimette in piedi la gente",
+    "en": "Medtech who patches people up"
+   },
+   "attributi": {
+    "mischia": 9,
+    "sparare": 11,
+    "furtivita": 10,
+    "tecnica": 14,
+    "persuasione": 11,
+    "percezione": 13
+   }
+  },
+  {
+   "id": "fixer",
+   "nome": {
+    "it": "Fixer",
+    "en": "Fixer"
+   },
+   "concetto": {
+    "it": "Fixer con contatti in tutta la città",
+    "en": "Fixer with contacts all over the city"
+   },
+   "attributi": {
+    "mischia": 10,
+    "sparare": 12,
+    "furtivita": 11,
+    "tecnica": 9,
+    "persuasione": 15,
+    "percezione": 12
+   }
+  },
+  {
+   "id": "rockerboy",
+   "nome": {
+    "it": "Rockerboy",
+    "en": "Rockerboy"
+   },
+   "concetto": {
+    "it": "Rockerboy ribelle con un pubblico",
+    "en": "Rebel rockerboy with a crowd"
+   },
+   "attributi": {
+    "mischia": 11,
+    "sparare": 11,
+    "furtivita": 9,
+    "tecnica": 9,
+    "persuasione": 15,
+    "percezione": 11
+   }
+  }
+ ],
+ "nomi": [
+  "Vex",
+  "Kiri",
+  "Jax",
+  "Nova",
+  "Razor",
+  "Echo",
+  "Takeshi",
+  "Mara Chen",
+  "Dex",
+  "Lux",
+  "Sable",
+  "Kade"
+ ],
+ "risorseMaster": []
+}

@@ -1,0 +1,241 @@
+{
+ "id": "daggerheart",
+ "meccanica": "dualita",
+ "attributi": [
+  {
+   "id": "agilita",
+   "nome": {
+    "it": "Agilità",
+    "en": "Agility"
+   },
+   "iniziale": 2
+  },
+  {
+   "id": "forza",
+   "nome": {
+    "it": "Forza",
+    "en": "Strength"
+   },
+   "iniziale": 1
+  },
+  {
+   "id": "finezza",
+   "nome": {
+    "it": "Finezza",
+    "en": "Finesse"
+   },
+   "iniziale": 1
+  },
+  {
+   "id": "istinto",
+   "nome": {
+    "it": "Istinto",
+    "en": "Instinct"
+   },
+   "iniziale": 0
+  },
+  {
+   "id": "presenza",
+   "nome": {
+    "it": "Presenza",
+    "en": "Presence"
+   },
+   "iniziale": 0
+  },
+  {
+   "id": "conoscenza",
+   "nome": {
+    "it": "Conoscenza",
+    "en": "Knowledge"
+   },
+   "iniziale": -1
+  }
+ ],
+ "risorse": [
+  {
+   "id": "pf",
+   "nome": {
+    "it": "PF",
+    "en": "HP"
+   },
+   "max": 6,
+   "iniziale": 6,
+   "verso": "giu"
+  },
+  {
+   "id": "stress",
+   "nome": {
+    "it": "Stress",
+    "en": "Stress"
+   },
+   "max": 6,
+   "iniziale": 0,
+   "verso": "su"
+  },
+  {
+   "id": "speranza",
+   "nome": {
+    "it": "Speranza",
+    "en": "Hope"
+   },
+   "max": 6,
+   "iniziale": 2,
+   "verso": "su"
+  }
+ ],
+ "risorseMaster": [
+  {
+   "id": "paura",
+   "nome": {
+    "it": "Paura",
+    "en": "Fear"
+   },
+   "max": 12,
+   "iniziale": 0,
+   "verso": "su"
+  }
+ ],
+ "difficolta": {
+  "facile": 10,
+  "normale": 13,
+  "difficile": 16
+ },
+ "regole": {
+  "it": "Daggerheart semplificato. Prova: 2d12 (Speranza e Paura) + tratto contro difficoltà 10/13/16. Se vince il dado della Speranza il personaggio guadagna 1 Speranza; se vince la Paura il master guadagna 1 Paura e la storia si complica. Dadi uguali: successo critico (+1 Speranza, -1 Stress). Vantaggio: +1d6; svantaggio: -1d6. Speranza: 1 per aggiungere +1d6 o aiutare un alleato. Danno: 1-3 PF persi in base alla gravità; a 0 PF il personaggio cade. Stress pieno: il personaggio è Vulnerabile. Il master spende Paura per mosse dei nemici.",
+  "en": "Simplified Daggerheart. Roll: 2d12 (Hope and Fear) + trait vs difficulty 10/13/16. If the Hope die is higher the character gains 1 Hope; if Fear is higher the GM gains 1 Fear and things get complicated. Matching dice: critical success (+1 Hope, -1 Stress). Advantage: +1d6; disadvantage: -1d6. Spend 1 Hope to add +1d6 or help an ally. Damage: lose 1-3 HP by severity; at 0 HP the character falls. Full Stress: Vulnerable. The GM spends Fear on enemy moves."
+ },
+ "classi": [
+  {
+   "id": "guerriero",
+   "nome": {
+    "it": "Guerriero",
+    "en": "Warrior"
+   },
+   "concetto": {
+    "it": "Guerriero in prima linea",
+    "en": "Front-line warrior"
+   },
+   "attributi": {
+    "agilita": 1,
+    "forza": 2,
+    "finezza": 0,
+    "istinto": 1,
+    "presenza": 0,
+    "conoscenza": -1
+   }
+  },
+  {
+   "id": "canaglia",
+   "nome": {
+    "it": "Canaglia",
+    "en": "Rogue"
+   },
+   "concetto": {
+    "it": "Canaglia furtiva e scaltra",
+    "en": "Sly, stealthy rogue"
+   },
+   "attributi": {
+    "agilita": 1,
+    "forza": -1,
+    "finezza": 2,
+    "istinto": 0,
+    "presenza": 1,
+    "conoscenza": 0
+   }
+  },
+  {
+   "id": "mago",
+   "nome": {
+    "it": "Mago",
+    "en": "Wizard"
+   },
+   "concetto": {
+    "it": "Mago di dottrina e incantesimi",
+    "en": "Wizard of lore and spells"
+   },
+   "attributi": {
+    "agilita": -1,
+    "forza": 0,
+    "finezza": 0,
+    "istinto": 1,
+    "presenza": 1,
+    "conoscenza": 2
+   }
+  },
+  {
+   "id": "bardo",
+   "nome": {
+    "it": "Bardo",
+    "en": "Bard"
+   },
+   "concetto": {
+    "it": "Bardo che ispira gli alleati",
+    "en": "Bard who inspires allies"
+   },
+   "attributi": {
+    "agilita": 0,
+    "forza": -1,
+    "finezza": 1,
+    "istinto": 0,
+    "presenza": 2,
+    "conoscenza": 1
+   }
+  },
+  {
+   "id": "ranger",
+   "nome": {
+    "it": "Ranger",
+    "en": "Ranger"
+   },
+   "concetto": {
+    "it": "Ranger con un compagno animale",
+    "en": "Ranger with an animal companion"
+   },
+   "attributi": {
+    "agilita": 2,
+    "forza": 0,
+    "finezza": 1,
+    "istinto": 1,
+    "presenza": -1,
+    "conoscenza": 0
+   }
+  },
+  {
+   "id": "druido",
+   "nome": {
+    "it": "Druido",
+    "en": "Druid"
+   },
+   "concetto": {
+    "it": "Druido che muta forma",
+    "en": "Shapeshifting druid"
+   },
+   "attributi": {
+    "agilita": 0,
+    "forza": 0,
+    "finezza": -1,
+    "istinto": 2,
+    "presenza": 1,
+    "conoscenza": 1
+   }
+  }
+ ],
+ "nomi": [
+  "Aldric",
+  "Brenna",
+  "Corvin",
+  "Elara",
+  "Thorin",
+  "Lyra",
+  "Garrick",
+  "Isolde",
+  "Fenwick",
+  "Mira",
+  "Rowan",
+  "Seraphine",
+  "Tobias",
+  "Wren",
+  "Kael",
+  "Nessa"
+ ]
+}

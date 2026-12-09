@@ -1,0 +1,28 @@
+{
+  "id": "cyberpunk_red",
+  "nome": { "it": "Cyberpunk RED", "en": "Cyberpunk RED" },
+  "dadi": [6, 10],
+  "tiroSpeciale": { "tipo": "critico_d10" },
+  "risorse": [],
+  "iniziativa": { "it": "Iniziativa (RIF + 1d10)", "en": "Initiative (REF + 1d10)" },
+  "statisticheMostro": [
+    { "id": "pf", "nome": { "it": "PF", "en": "HP" } },
+    { "id": "sp_testa", "nome": { "it": "PA testa", "en": "Head SP" } },
+    { "id": "sp_corpo", "nome": { "it": "PA corpo", "en": "Body SP" } },
+    { "id": "rif", "nome": { "it": "RIF", "en": "REF" } },
+    { "id": "des", "nome": { "it": "DES", "en": "DEX" } },
+    { "id": "mov", "nome": { "it": "MOV", "en": "MOVE" } },
+    { "id": "armi", "nome": { "it": "Armi", "en": "Weapons" } }
+  ],
+  "prontuario": [
+    { "titolo": { "it": "Prove di abilità", "en": "Skill checks" },
+      "testo": { "it": "Statistica + Abilità + 1d10 contro una Difficoltà fissa (DV) o contro il tiro dell'avversario. Se il totale supera la DV la prova riesce.",
+                 "en": "Stat + Skill + 1d10 against a fixed Difficulty Value (DV) or the opponent's roll. Beat the DV to succeed." } },
+    { "titolo": { "it": "Critici sul d10", "en": "d10 criticals" },
+      "testo": { "it": "Con 10 si tira un altro d10 e si somma; con 1 si tira un altro d10 e si sottrae.",
+                 "en": "On a 10 roll another d10 and add it; on a 1 roll another d10 and subtract it." } },
+    { "titolo": { "it": "Armatura e danni", "en": "Armor and damage" },
+      "testo": { "it": "Il danno che supera i Punti Armatura della zona colpita passa ai PF, e l'armatura colpita perde 1 PA. Sotto metà PF il personaggio è Gravemente Ferito.",
+                 "en": "Damage beyond the hit location's SP goes to HP, and the armor loses 1 SP. Below half HP the character is Seriously Wounded." } }
+  ]
+}

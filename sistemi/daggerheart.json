@@ -1,0 +1,28 @@
+{
+  "id": "daggerheart",
+  "nome": { "it": "Daggerheart", "en": "Daggerheart" },
+  "dadi": [4, 6, 8, 10, 12, 20],
+  "tiroSpeciale": { "tipo": "dualita", "risorsa": "paura" },
+  "risorse": [
+    { "id": "paura", "nome": { "it": "Paura", "en": "Fear" }, "min": 0, "max": 12, "iniziale": 0 }
+  ],
+  "iniziativa": { "it": "Riflettori", "en": "Spotlight" },
+  "statisticheMostro": [
+    { "id": "difficolta", "nome": { "it": "Difficoltà", "en": "Difficulty" } },
+    { "id": "pf", "nome": { "it": "PF", "en": "HP" } },
+    { "id": "stress", "nome": { "it": "Stress", "en": "Stress" } },
+    { "id": "soglie", "nome": { "it": "Soglie (Maggiore/Grave)", "en": "Thresholds (Major/Severe)" } },
+    { "id": "livello", "nome": { "it": "Livello", "en": "Tier" } }
+  ],
+  "prontuario": [
+    { "titolo": { "it": "Dadi di Dualità", "en": "Duality Dice" },
+      "testo": { "it": "Si tirano due d12: uno di Speranza e uno di Paura, e si sommano. Se vince la Speranza il personaggio guadagna 1 Speranza; se vince la Paura il master guadagna 1 Paura. Dadi uguali: successo critico.",
+                 "en": "Roll two d12, one Hope and one Fear, and add them. If Hope is higher the character gains 1 Hope; if Fear is higher the GM gains 1 Fear. Matching dice: critical success." } },
+    { "titolo": { "it": "Paura del master", "en": "GM Fear" },
+      "testo": { "it": "Il master la spende per mosse degli avversari, complicazioni o per prendere i riflettori. Al massimo 12.",
+                 "en": "The GM spends it on adversary moves, complications or to take the spotlight. Maximum 12." } },
+    { "titolo": { "it": "Soglie di danno", "en": "Damage thresholds" },
+      "testo": { "it": "Sotto la soglia Maggiore: 1 PF. Da Maggiore: 2 PF. Da Grave in su: 3 PF.",
+                 "en": "Below the Major threshold: 1 HP. From Major: 2 HP. From Severe up: 3 HP." } }
+  ]
+}

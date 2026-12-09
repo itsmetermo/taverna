@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Taverna GDR</title>
+<meta name="claude:search" content="A tavern for text role-playing games with an AI game master, playable solo or with a group on one device. Choose a game system, create characters, and the app rolls the dice while the master narrates, tracks quests, NPCs and character sheets. Dark leather and gold fantasy look, like a grimoire.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Taverna">
+<meta name="theme-color" content="#03050a">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/pagine.css">
+<link rel="stylesheet" href="css/taverna.css">
+<link rel="stylesheet" href="css/telefono.css">
+<style>
+  /* Pagina solo Taverna: niente menu dell'app, la Taverna occupa tutto lo schermo. */
+  body { margin: 0; background: #03050a; }
+  .pagina { padding: calc(16px + env(safe-area-inset-top)) 16px 0 !important; }
+  .tv { margin: -16px -16px 0 !important; min-height: 100vh; }
+  .tv-testa { margin-top: calc(-16px - env(safe-area-inset-top)) !important; padding-top: calc(14px + env(safe-area-inset-top)) !important; }
+</style>
+</head>
+<body>
+<main id="pagina" class="pagina" tabindex="-1"><p class="tenue">Caricamento della Taverna…</p></main>
+<script type="module" src="js/web.js"></script>
+</body>
+</html>

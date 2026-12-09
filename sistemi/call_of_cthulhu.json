@@ -1,0 +1,25 @@
+{
+  "id": "call_of_cthulhu",
+  "nome": { "it": "Il Richiamo di Cthulhu", "en": "Call of Cthulhu" },
+  "dadi": [3, 4, 6, 8, 10, 20, 100],
+  "tiroSpeciale": { "tipo": "percentuale" },
+  "risorse": [],
+  "iniziativa": { "it": "Ordine per DES", "en": "DEX order" },
+  "statisticheMostro": [
+    { "id": "pf", "nome": { "it": "PF", "en": "HP" } },
+    { "id": "armatura", "nome": { "it": "Armatura", "en": "Armor" } },
+    { "id": "attacchi", "nome": { "it": "Attacchi", "en": "Attacks" } },
+    { "id": "perdita_sanita", "nome": { "it": "Perdita di Sanità", "en": "Sanity loss" } }
+  ],
+  "prontuario": [
+    { "titolo": { "it": "Livelli di successo", "en": "Success levels" },
+      "testo": { "it": "Si tira d100 sotto l'abilità: successo normale (≤ valore), difficile (≤ metà), estremo (≤ un quinto). 01 è un successo critico; 100 (o 96+ con abilità sotto 50) è una disfatta.",
+                 "en": "Roll d100 under the skill: regular (≤ value), hard (≤ half), extreme (≤ one fifth). 01 is a critical; 100 (or 96+ with a skill under 50) is a fumble." } },
+    { "titolo": { "it": "Dadi bonus e penalità", "en": "Bonus and penalty dice" },
+      "testo": { "it": "Si tira un dado delle decine in più e si tiene il migliore (bonus) o il peggiore (penalità).",
+                 "en": "Roll an extra tens die and keep the best (bonus) or the worst (penalty)." } },
+    { "titolo": { "it": "Sanità", "en": "Sanity" },
+      "testo": { "it": "Prova di Sanità con d100: la perdita è indicata come \"successo/fallimento\", per esempio 1/1d6. Perdere molti punti insieme può causare la follia temporanea.",
+                 "en": "Sanity roll with d100: loss is written as \"success/failure\", e.g. 1/1d6. Losing many points at once can cause temporary insanity." } }
+  ]
+}

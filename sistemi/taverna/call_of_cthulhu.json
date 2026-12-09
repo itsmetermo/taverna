@@ -1,0 +1,218 @@
+{
+ "id": "call_of_cthulhu",
+ "meccanica": "percentuale",
+ "attributi": [
+  {
+   "id": "combattere",
+   "nome": {
+    "it": "Combattere",
+    "en": "Fighting"
+   },
+   "iniziale": 50
+  },
+  {
+   "id": "armi_fuoco",
+   "nome": {
+    "it": "Armi da fuoco",
+    "en": "Firearms"
+   },
+   "iniziale": 40
+  },
+  {
+   "id": "individuare",
+   "nome": {
+    "it": "Individuare",
+    "en": "Spot Hidden"
+   },
+   "iniziale": 55
+  },
+  {
+   "id": "biblioteca",
+   "nome": {
+    "it": "Usare biblioteche",
+    "en": "Library Use"
+   },
+   "iniziale": 50
+  },
+  {
+   "id": "psicologia",
+   "nome": {
+    "it": "Psicologia",
+    "en": "Psychology"
+   },
+   "iniziale": 40
+  },
+  {
+   "id": "furtivita",
+   "nome": {
+    "it": "Furtività",
+    "en": "Stealth"
+   },
+   "iniziale": 40
+  },
+  {
+   "id": "persuadere",
+   "nome": {
+    "it": "Persuadere",
+    "en": "Persuade"
+   },
+   "iniziale": 45
+  }
+ ],
+ "risorse": [
+  {
+   "id": "pf",
+   "nome": {
+    "it": "PF",
+    "en": "HP"
+   },
+   "max": 11,
+   "iniziale": 11,
+   "verso": "giu"
+  },
+  {
+   "id": "sanita",
+   "nome": {
+    "it": "Sanità",
+    "en": "Sanity"
+   },
+   "max": 99,
+   "iniziale": 55,
+   "verso": "giu"
+  },
+  {
+   "id": "fortuna",
+   "nome": {
+    "it": "Fortuna",
+    "en": "Luck"
+   },
+   "max": 99,
+   "iniziale": 50,
+   "verso": "giu"
+  }
+ ],
+ "difficolta": {
+  "facile": "normale",
+  "normale": "difficile",
+  "difficile": "estremo"
+ },
+ "regole": {
+  "it": "Il richiamo di Cthulhu semplificato. Prova: d100 uguale o sotto l'abilità. Difficoltà: normale (tutto il valore), difficile (metà), estrema (un quinto). 01: critico; 100, o 96-99 con abilità sotto 50: disfatta. Dado bonus/penalità: si tira una decina in più e si tiene la migliore/peggiore. Sanità: davanti all'orrore il master chiede una prova (d100 sotto la Sanità attuale) e toglie per esempio 0/1d4 o 1/1d6; 5 o più punti persi insieme: follia temporanea. Fortuna: si può spendere per abbassare un tiro. Le indagini contano più dei combattimenti.",
+  "en": "Simplified Call of Cthulhu. Roll d100 equal to or under the skill. Difficulty: regular (full value), hard (half), extreme (one fifth). 01: critical; 100, or 96-99 with skill under 50: fumble. Bonus/penalty die: roll an extra tens die and keep the best/worst. Sanity: facing horror the GM calls for a roll (d100 under current Sanity) and removes e.g. 0/1d4 or 1/1d6; 5+ points at once: temporary insanity. Luck can be spent to lower a roll. Investigation matters more than combat."
+ },
+ "classi": [
+  {
+   "id": "detective",
+   "nome": {
+    "it": "Detective privato",
+    "en": "Private eye"
+   },
+   "concetto": {
+    "it": "Detective privato disilluso",
+    "en": "Jaded private eye"
+   },
+   "attributi": {
+    "combattere": 50,
+    "armi_fuoco": 50,
+    "individuare": 60,
+    "biblioteca": 40,
+    "psicologia": 50,
+    "furtivita": 40,
+    "persuadere": 40
+   }
+  },
+  {
+   "id": "professore",
+   "nome": {
+    "it": "Professore",
+    "en": "Professor"
+   },
+   "concetto": {
+    "it": "Professore universitario di lettere antiche",
+    "en": "University professor of ancient languages"
+   },
+   "attributi": {
+    "combattere": 25,
+    "armi_fuoco": 20,
+    "individuare": 50,
+    "biblioteca": 75,
+    "psicologia": 40,
+    "furtivita": 20,
+    "persuadere": 45
+   }
+  },
+  {
+   "id": "giornalista",
+   "nome": {
+    "it": "Giornalista",
+    "en": "Journalist"
+   },
+   "concetto": {
+    "it": "Giornalista a caccia di uno scoop",
+    "en": "Journalist chasing a scoop"
+   },
+   "attributi": {
+    "combattere": 30,
+    "armi_fuoco": 25,
+    "individuare": 55,
+    "biblioteca": 55,
+    "psicologia": 45,
+    "furtivita": 35,
+    "persuadere": 55
+   }
+  },
+  {
+   "id": "medico",
+   "nome": {
+    "it": "Medico",
+    "en": "Doctor"
+   },
+   "concetto": {
+    "it": "Medico di campagna",
+    "en": "Country doctor"
+   },
+   "attributi": {
+    "combattere": 30,
+    "armi_fuoco": 20,
+    "individuare": 50,
+    "biblioteca": 55,
+    "psicologia": 60,
+    "furtivita": 25,
+    "persuadere": 40
+   }
+  },
+  {
+   "id": "soldato",
+   "nome": {
+    "it": "Reduce di guerra",
+    "en": "War veteran"
+   },
+   "concetto": {
+    "it": "Reduce della Grande Guerra",
+    "en": "Great War veteran"
+   },
+   "attributi": {
+    "combattere": 60,
+    "armi_fuoco": 60,
+    "individuare": 45,
+    "biblioteca": 20,
+    "psicologia": 30,
+    "furtivita": 45,
+    "persuadere": 25
+   }
+  }
+ ],
+ "nomi": [
+  "Arthur Pembroke",
+  "Eleanor Hale",
+  "Harvey Walters",
+  "Lydia Marsh",
+  "Thomas Crane",
+  "Margaret Ward",
+  "Samuel Price",
+  "Agnes Whitlock",
+  "Henry Ames",
+  "Clara Doyle"
+ ],
+ "risorseMaster": []
+}

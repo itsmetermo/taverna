@@ -1,0 +1,103 @@
+{
+  "id": "dnd5e_2024",
+  "nome": {
+    "it": "D&D 5ª edizione (2024)",
+    "en": "D&D 5th edition (2024)"
+  },
+  "dadi": [
+    4,
+    6,
+    8,
+    10,
+    12,
+    20,
+    100
+  ],
+  "tiroSpeciale": {
+    "tipo": "vantaggio"
+  },
+  "risorse": [],
+  "iniziativa": {
+    "it": "Iniziativa",
+    "en": "Initiative"
+  },
+  "statisticheMostro": [
+    {
+      "id": "ca",
+      "nome": {
+        "it": "CA",
+        "en": "AC"
+      }
+    },
+    {
+      "id": "pf",
+      "nome": {
+        "it": "PF",
+        "en": "HP"
+      }
+    },
+    {
+      "id": "gs",
+      "nome": {
+        "it": "GS",
+        "en": "CR"
+      }
+    },
+    {
+      "id": "velocita",
+      "nome": {
+        "it": "Velocità",
+        "en": "Speed"
+      }
+    },
+    {
+      "id": "caratteristiche",
+      "nome": {
+        "it": "FOR DES COS INT SAG CAR",
+        "en": "STR DEX CON INT WIS CHA"
+      }
+    }
+  ],
+  "prontuario": [
+    {
+      "titolo": {
+        "it": "Vantaggio e svantaggio",
+        "en": "Advantage and disadvantage"
+      },
+      "testo": {
+        "it": "Tira 2d20: con vantaggio tieni il più alto, con svantaggio il più basso. Se hai entrambi si annullano.",
+        "en": "Roll 2d20: with advantage keep the higher, with disadvantage the lower. If you have both they cancel out."
+      }
+    },
+    {
+      "titolo": {
+        "it": "Classi Difficoltà tipiche",
+        "en": "Typical Difficulty Classes"
+      },
+      "testo": {
+        "it": "5 molto facile · 10 facile · 15 media · 20 difficile · 25 molto difficile · 30 quasi impossibile.",
+        "en": "5 very easy · 10 easy · 15 medium · 20 hard · 25 very hard · 30 nearly impossible."
+      }
+    },
+    {
+      "titolo": {
+        "it": "Tiri salvezza contro la morte",
+        "en": "Death saving throws"
+      },
+      "testo": {
+        "it": "A 0 PF tira un d20 a ogni turno: 10 o più è un successo, meno è un fallimento. 3 successi: stabile; 3 fallimenti: morto. Un 20 fa tornare a 1 PF, un 1 conta come due fallimenti.",
+        "en": "At 0 HP roll a d20 each turn: 10 or higher is a success, lower a failure. 3 successes: stable; 3 failures: dead. A 20 brings you back to 1 HP, a 1 counts as two failures."
+      }
+    },
+    {
+      "titolo": {
+        "it": "Riposi",
+        "en": "Rests"
+      },
+      "testo": {
+        "it": "Riposo breve (almeno 1 ora): si possono spendere Dadi Vita per recuperare PF. Riposo lungo (8 ore): si recuperano tutti i PF e metà dei Dadi Vita.",
+        "en": "Short rest (at least 1 hour): you can spend Hit Dice to regain HP. Long rest (8 hours): regain all HP and half your Hit Dice."
+      }
+    }
+  ]
+}

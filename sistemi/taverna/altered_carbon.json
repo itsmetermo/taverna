@@ -1,0 +1,197 @@
+{
+ "id": "altered_carbon",
+ "meccanica": "d20_sotto",
+ "attributi": [
+  {
+   "id": "combattimento",
+   "nome": {
+    "it": "Combattimento",
+    "en": "Combat"
+   },
+   "iniziale": 12
+  },
+  {
+   "id": "tiro",
+   "nome": {
+    "it": "Tiro",
+    "en": "Shooting"
+   },
+   "iniziale": 11
+  },
+  {
+   "id": "furtivita",
+   "nome": {
+    "it": "Furtività",
+    "en": "Stealth"
+   },
+   "iniziale": 10
+  },
+  {
+   "id": "tecnologia",
+   "nome": {
+    "it": "Tecnologia",
+    "en": "Tech"
+   },
+   "iniziale": 10
+  },
+  {
+   "id": "persuasione",
+   "nome": {
+    "it": "Persuasione",
+    "en": "Persuasion"
+   },
+   "iniziale": 11
+  },
+  {
+   "id": "percezione",
+   "nome": {
+    "it": "Percezione",
+    "en": "Perception"
+   },
+   "iniziale": 12
+  }
+ ],
+ "risorse": [
+  {
+   "id": "salute",
+   "nome": {
+    "it": "Salute",
+    "en": "Health"
+   },
+   "max": 12,
+   "iniziale": 12,
+   "verso": "giu"
+  },
+  {
+   "id": "armatura",
+   "nome": {
+    "it": "Armatura",
+    "en": "Armor"
+   },
+   "max": 3,
+   "iniziale": 3,
+   "verso": "giu"
+  }
+ ],
+ "difficolta": {
+  "facile": 3,
+  "normale": 0,
+  "difficile": -3
+ },
+ "regole": {
+  "it": "Altered Carbon semplificato. Prova: d20 uguale o sotto il valore dell'abilità; facile +3 al valore, difficile -3. Più basso è meglio. 1 naturale: successo critico; 20 naturale: complicazione grave. Vantaggio: 2d20 e si tiene il più basso; svantaggio il più alto. Il danno toglie prima l'Armatura poi la Salute. A 0 Salute la custodia (il corpo) muore, ma la pila corticale sopravvive se non è distrutta: il personaggio può essere reinserito in una nuova custodia, a caro prezzo. Mondo noir: ricchi Mat immortali, corruzione, indagini.",
+  "en": "Simplified Altered Carbon. Check: d20 equal to or under the skill value; easy +3 to the value, hard -3. Lower is better. Natural 1: critical success; natural 20: serious complication. Advantage: 2d20 keep lowest; disadvantage keep highest. Damage removes Armor first, then Health. At 0 Health the sleeve (body) dies, but the cortical stack survives unless destroyed: the character can be resleeved, at a steep price. Noir world: immortal rich Meths, corruption, investigations."
+ },
+ "classi": [
+  {
+   "id": "envoy",
+   "nome": {
+    "it": "Envoy",
+    "en": "Envoy"
+   },
+   "concetto": {
+    "it": "Ex Envoy addestrato a tutto",
+    "en": "Former Envoy trained for everything"
+   },
+   "attributi": {
+    "combattimento": 13,
+    "tiro": 13,
+    "furtivita": 12,
+    "tecnologia": 10,
+    "persuasione": 13,
+    "percezione": 14
+   }
+  },
+  {
+   "id": "soldato",
+   "nome": {
+    "it": "Mercenario",
+    "en": "Mercenary"
+   },
+   "concetto": {
+    "it": "Mercenario in una custodia militare",
+    "en": "Mercenary in a military sleeve"
+   },
+   "attributi": {
+    "combattimento": 15,
+    "tiro": 14,
+    "furtivita": 10,
+    "tecnologia": 9,
+    "persuasione": 9,
+    "percezione": 12
+   }
+  },
+  {
+   "id": "hacker",
+   "nome": {
+    "it": "Hacker",
+    "en": "Hacker"
+   },
+   "concetto": {
+    "it": "Hacker delle IA e delle pile",
+    "en": "Hacker of AIs and stacks"
+   },
+   "attributi": {
+    "combattimento": 9,
+    "tiro": 10,
+    "furtivita": 12,
+    "tecnologia": 15,
+    "persuasione": 10,
+    "percezione": 13
+   }
+  },
+  {
+   "id": "investigatore",
+   "nome": {
+    "it": "Investigatore",
+    "en": "Investigator"
+   },
+   "concetto": {
+    "it": "Investigatore della polizia di Bay City",
+    "en": "Bay City police investigator"
+   },
+   "attributi": {
+    "combattimento": 11,
+    "tiro": 12,
+    "furtivita": 11,
+    "tecnologia": 11,
+    "persuasione": 13,
+    "percezione": 15
+   }
+  },
+  {
+   "id": "aristocratico",
+   "nome": {
+    "it": "Aristocratico",
+    "en": "Aristocrat"
+   },
+   "concetto": {
+    "it": "Rampollo di una famiglia di Mat",
+    "en": "Scion of a Meth family"
+   },
+   "attributi": {
+    "combattimento": 9,
+    "tiro": 10,
+    "furtivita": 10,
+    "tecnologia": 12,
+    "persuasione": 15,
+    "percezione": 12
+   }
+  }
+ ],
+ "nomi": [
+  "Vex",
+  "Kiri",
+  "Jax",
+  "Nova",
+  "Razor",
+  "Echo",
+  "Takeshi",
+  "Mara Chen",
+  "Dex",
+  "Lux",
+  "Sable",
+  "Kade"
+ ],
+ "risorseMaster": []
+}

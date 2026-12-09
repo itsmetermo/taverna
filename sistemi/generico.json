@@ -1,0 +1,14 @@
+{
+  "id": "generico",
+  "nome": { "it": "Generico", "en": "Generic" },
+  "dadi": [4, 6, 8, 10, 12, 20, 100],
+  "tiroSpeciale": null,
+  "risorse": [],
+  "iniziativa": { "it": "Iniziativa", "en": "Initiative" },
+  "statisticheMostro": [
+    { "id": "difesa", "nome": { "it": "Difesa", "en": "Defense" } },
+    { "id": "pf", "nome": { "it": "PF", "en": "HP" } },
+    { "id": "livello", "nome": { "it": "Livello", "en": "Level" } }
+  ],
+  "prontuario": []
+}

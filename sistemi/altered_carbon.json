@@ -1,0 +1,62 @@
+{
+  "id": "altered_carbon",
+  "nome": {
+    "it": "Altered Carbon",
+    "en": "Altered Carbon"
+  },
+  "dadi": [
+    4,
+    6,
+    8,
+    10,
+    12,
+    20
+  ],
+  "risorse": [],
+  "iniziativa": {
+    "it": "Iniziativa",
+    "en": "Initiative"
+  },
+  "statisticheMostro": [
+    {
+      "id": "salute",
+      "nome": {
+        "it": "Salute",
+        "en": "Health"
+      }
+    },
+    {
+      "id": "armatura",
+      "nome": {
+        "it": "Armatura",
+        "en": "Armor"
+      }
+    },
+    {
+      "id": "custodia",
+      "nome": {
+        "it": "Custodia",
+        "en": "Sleeve"
+      }
+    },
+    {
+      "id": "attacchi",
+      "nome": {
+        "it": "Attacchi",
+        "en": "Attacks"
+      }
+    }
+  ],
+  "prontuario": [
+    {
+      "titolo": {
+        "it": "Sistema Hazard",
+        "en": "Hazard System"
+      },
+      "testo": {
+        "it": "Tiri sotto il valore dell'abilità: più basso è meglio. I dadi che escono al minimo o al massimo hanno effetti speciali. Le regole complete sono nel manuale della biblioteca.",
+        "en": "Roll-under checks: lower is better. Dice showing their minimum or maximum have special effects. Full rules are in the library's core book."
+      }
+    }
+  ]
+}

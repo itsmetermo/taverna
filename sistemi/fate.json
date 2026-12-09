@@ -1,0 +1,78 @@
+{
+  "id": "fate",
+  "nome": {
+    "it": "Fate",
+    "en": "Fate"
+  },
+  "dadi": [
+    6
+  ],
+  "risorse": [
+    {
+      "id": "punti_fato",
+      "nome": {
+        "it": "Punti Fato del master",
+        "en": "GM Fate points"
+      },
+      "min": 0,
+      "max": 30,
+      "iniziale": 0
+    }
+  ],
+  "iniziativa": {
+    "it": "Ordine (Notare/Empatia)",
+    "en": "Turn order (Notice/Empathy)"
+  },
+  "statisticheMostro": [
+    {
+      "id": "aspetti",
+      "nome": {
+        "it": "Aspetti",
+        "en": "Aspects"
+      }
+    },
+    {
+      "id": "abilita",
+      "nome": {
+        "it": "Abilità",
+        "en": "Skills"
+      }
+    },
+    {
+      "id": "stress",
+      "nome": {
+        "it": "Stress",
+        "en": "Stress"
+      }
+    },
+    {
+      "id": "conseguenze",
+      "nome": {
+        "it": "Conseguenze",
+        "en": "Consequences"
+      }
+    }
+  ],
+  "prontuario": [
+    {
+      "titolo": {
+        "it": "Dadi Fate",
+        "en": "Fate dice"
+      },
+      "testo": {
+        "it": "Si tirano 4 dadi Fate (–, vuoto, +) e si somma l'abilità: il risultato si legge sulla Scala (Mediocre 0, Discreto +1, Buono +2, Ottimo +3...). Con i d6: 1–2 = –, 3–4 = 0, 5–6 = +.",
+        "en": "Roll 4 Fate dice (–, blank, +) and add the skill: read the result on the Ladder (Mediocre 0, Average +1, Fair +2, Good +3...). With d6: 1–2 = –, 3–4 = 0, 5–6 = +."
+      }
+    },
+    {
+      "titolo": {
+        "it": "Quattro azioni",
+        "en": "Four actions"
+      },
+      "testo": {
+        "it": "Superare, Creare un vantaggio, Attaccare, Difendere. Esiti: fallimento, pareggio, successo, successo con stile (+3).",
+        "en": "Overcome, Create an advantage, Attack, Defend. Outcomes: fail, tie, succeed, succeed with style (+3)."
+      }
+    }
+  ]
+}

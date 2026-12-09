@@ -1,0 +1,59 @@
+/* Stili delle pagine Campagna, Sessioni, Regole, Schermo DM e Impostazioni dati.
+   Usano solo le variabili di base.css, così ogni tema le colora da sé. */
+.menu-rapido { max-height: calc(100vh - 24px); overflow-y: auto; }
+.barra-strumenti { margin-bottom: 14px; }
+.barra-strumenti input[type="search"] { flex: 1 1 220px; }
+.schede-pagina, .filtri { margin-bottom: 14px; }
+.modulo { margin-bottom: 16px; }
+.modulo textarea, .modulo input, .modulo select { width: 100%; }
+.errore-modulo:empty { display: none; }
+.errore-modulo { color: var(--colore-rec); font-weight: 600; }
+.anteprima { max-width: 160px; border-radius: 8px; display: block; margin-bottom: 12px; }
+.anteprima[hidden] { display: none; }
+fieldset.statistiche-mostro { border: 1px solid var(--colore-bordo); border-radius: 8px; padding: 10px; margin: 0 0 12px; }
+fieldset.statistiche-mostro[hidden] { display: none; }
+
+.griglia-voci { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.voce-campagna img { width: 100%; height: 140px; object-fit: cover; border-radius: 8px; margin-bottom: 8px; }
+.testa-voce { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.testa-voce h3 { margin: 0 0 6px; font-size: 17px; }
+.etichetta-tipo { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--colore-accento); white-space: nowrap; }
+.descrizione { white-space: pre-wrap; line-height: 1.5; margin: 8px 0; }
+.statistiche { margin: 6px 0; }
+.stat { background: var(--colore-superficie-alta); border-radius: 6px; padding: 2px 8px; font-weight: 600; }
+.stat small { color: var(--colore-testo-tenue); font-weight: 400; }
+.azioni { margin-top: 8px; }
+.azioni .pulsante { min-height: 34px; font-size: 13px; }
+
+.cronologia, .scaletta { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.evento { display: flex; gap: 14px; align-items: flex-start; }
+.evento .anno { font-family: var(--font-titoli); font-weight: 700; color: var(--colore-accento); min-width: 64px; }
+.evento h3 { margin: 0 0 4px; }
+.scena.fatta { opacity: 0.6; }
+.scena .numero { color: var(--colore-accento); }
+.scena .dettaglio { margin: 4px 0; }
+.regole { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+.prontuario details { margin-bottom: 8px; }
+.prontuario summary { cursor: pointer; font-weight: 600; }
+
+/* Schermo DM */
+.esito-tiro { font-family: var(--font-titoli); font-size: 18px; font-weight: 700; margin: 6px 0; }
+.esito-tiro[data-esito="paura"] { color: var(--colore-rec); }
+.esito-tiro[data-esito="speranza"], .esito-tiro[data-esito="critico"] { color: var(--colore-accento); }
+.risorsa .valore { font-family: var(--font-titoli); font-size: 22px; font-weight: 700; min-width: 32px; text-align: center; }
+.turni { list-style: none; padding: 0; margin: 6px 0; display: flex; flex-direction: column; gap: 6px; }
+.turno { display: flex; align-items: center; gap: 8px; justify-content: space-between; padding: 6px 8px;
+  border: 1px solid var(--colore-bordo); border-radius: 8px; }
+.turno.corrente { border-color: var(--colore-accento); box-shadow: inset 4px 0 0 var(--colore-accento); }
+.turno .nome { flex: 1; }
+.turno .pulsante { min-height: 30px; padding: 0 10px; }
+.pf { font-weight: 700; min-width: 48px; text-align: center; }
+.pf.a-terra { color: var(--colore-rec); }
+.aggiungi-turno input { flex: 1 1 80px; min-width: 0; }
+.menu-rapido h4 { margin: 12px 0 4px; }
+.scaletta-breve, .risultati-brevi { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-direction: column; gap: 6px; }
+.scaletta-breve .fatta span { text-decoration: line-through; opacity: 0.6; }
+.risultati-brevi summary { cursor: pointer; }
+.elenco-sistemi { list-style: none; padding: 0; }
+.barra-strumenti > input, .barra-strumenti > select { width: auto; flex: 1 1 200px; min-width: 0; }
+.griglia-voci { align-items: start; }

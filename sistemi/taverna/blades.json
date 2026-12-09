@@ -1,0 +1,212 @@
+{
+ "id": "blades",
+ "meccanica": "pool_d6",
+ "attributi": [
+  {
+   "id": "combattere",
+   "nome": {
+    "it": "Combattere",
+    "en": "Skirmish"
+   },
+   "iniziale": 2
+  },
+  {
+   "id": "aggirarsi",
+   "nome": {
+    "it": "Aggirarsi",
+    "en": "Prowl"
+   },
+   "iniziale": 1
+  },
+  {
+   "id": "convincere",
+   "nome": {
+    "it": "Convincere",
+    "en": "Sway"
+   },
+   "iniziale": 1
+  },
+  {
+   "id": "studiare",
+   "nome": {
+    "it": "Studiare",
+    "en": "Study"
+   },
+   "iniziale": 1
+  },
+  {
+   "id": "armeggiare",
+   "nome": {
+    "it": "Armeggiare",
+    "en": "Tinker"
+   },
+   "iniziale": 0
+  },
+  {
+   "id": "comandare",
+   "nome": {
+    "it": "Comandare",
+    "en": "Command"
+   },
+   "iniziale": 0
+  }
+ ],
+ "risorse": [
+  {
+   "id": "stress",
+   "nome": {
+    "it": "Stress",
+    "en": "Stress"
+   },
+   "max": 9,
+   "iniziale": 0,
+   "verso": "su"
+  },
+  {
+   "id": "danni",
+   "nome": {
+    "it": "Danni",
+    "en": "Harm"
+   },
+   "max": 4,
+   "iniziale": 0,
+   "verso": "su"
+  }
+ ],
+ "risorseMaster": [
+  {
+   "id": "calore",
+   "nome": {
+    "it": "Calore",
+    "en": "Heat"
+   },
+   "max": 9,
+   "iniziale": 0,
+   "verso": "su"
+  }
+ ],
+ "difficolta": {
+  "facile": "controllata",
+  "normale": "rischiosa",
+  "difficile": "disperata"
+ },
+ "regole": {
+  "it": "Blades in the Dark semplificato. Tiro d'azione: tanti d6 quanto il punteggio dell'azione (vantaggio +1 dado), si tiene il più alto: 6 successo pieno, 4-5 successo con conseguenza, 1-3 fallimento; due 6 critico. Con 0 dadi se ne tirano 2 e si tiene il più basso. Il master dichiara la posizione (controllata, rischiosa, disperata) che decide quanto è grave la conseguenza. Il giocatore può spendere 2 Stress per +1 dado (spingersi) o resistere a una conseguenza. Stress a 9: trauma e fuori dalla scena. Danni: livello 1-4, a 4 il personaggio è fuori gioco. Ogni colpo rumoroso fa salire il Calore della banda.",
+  "en": "Simplified Blades in the Dark. Action roll: as many d6 as the action rating (advantage +1 die), keep the highest: 6 full success, 4-5 success with a consequence, 1-3 failure; two 6s critical. With 0 dice roll 2 and keep the lowest. The GM sets the position (controlled, risky, desperate) that decides how bad the consequence is. The player can spend 2 Stress for +1 die (push) or to resist a consequence. Stress 9: trauma and out of the scene. Harm: level 1-4, at 4 the character is out. Every loud job raises the crew's Heat."
+ },
+ "classi": [
+  {
+   "id": "sicario",
+   "nome": {
+    "it": "Sicario",
+    "en": "Cutter"
+   },
+   "concetto": {
+    "it": "Sicario che risolve con la violenza",
+    "en": "Cutter who solves things with violence"
+   },
+   "attributi": {
+    "combattere": 2,
+    "aggirarsi": 0,
+    "convincere": 0,
+    "studiare": 0,
+    "armeggiare": 1,
+    "comandare": 2
+   }
+  },
+  {
+   "id": "ombra",
+   "nome": {
+    "it": "Ombra",
+    "en": "Lurk"
+   },
+   "concetto": {
+    "it": "Ombra: scassinatore e infiltratore",
+    "en": "Lurk: burglar and infiltrator"
+   },
+   "attributi": {
+    "combattere": 1,
+    "aggirarsi": 2,
+    "convincere": 0,
+    "studiare": 1,
+    "armeggiare": 1,
+    "comandare": 0
+   }
+  },
+  {
+   "id": "furfante",
+   "nome": {
+    "it": "Furfante",
+    "en": "Slide"
+   },
+   "concetto": {
+    "it": "Furfante bugiardo e manipolatore",
+    "en": "Lying, manipulative slide"
+   },
+   "attributi": {
+    "combattere": 0,
+    "aggirarsi": 1,
+    "convincere": 2,
+    "studiare": 1,
+    "armeggiare": 0,
+    "comandare": 1
+   }
+  },
+  {
+   "id": "ragno",
+   "nome": {
+    "it": "Ragno",
+    "en": "Spider"
+   },
+   "concetto": {
+    "it": "Ragno che tesse piani e contatti",
+    "en": "Spider weaving plans and contacts"
+   },
+   "attributi": {
+    "combattere": 0,
+    "aggirarsi": 1,
+    "convincere": 1,
+    "studiare": 2,
+    "armeggiare": 0,
+    "comandare": 1
+   }
+  },
+  {
+   "id": "sanguisuga",
+   "nome": {
+    "it": "Sanguisuga",
+    "en": "Leech"
+   },
+   "concetto": {
+    "it": "Sanguisuga: alchimista e sabotatore",
+    "en": "Leech: alchemist and saboteur"
+   },
+   "attributi": {
+    "combattere": 0,
+    "aggirarsi": 0,
+    "convincere": 0,
+    "studiare": 2,
+    "armeggiare": 3,
+    "comandare": 0
+   }
+  }
+ ],
+ "nomi": [
+  "Aldric",
+  "Brenna",
+  "Corvin",
+  "Elara",
+  "Thorin",
+  "Lyra",
+  "Garrick",
+  "Isolde",
+  "Fenwick",
+  "Mira",
+  "Rowan",
+  "Seraphine",
+  "Tobias",
+  "Wren",
+  "Kael",
+  "Nessa"
+ ]
+}

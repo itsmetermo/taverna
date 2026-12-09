@@ -1,0 +1,230 @@
+{
+ "id": "dnd5e_2024",
+ "meccanica": "d20",
+ "attributi": [
+  {
+   "id": "for",
+   "nome": {
+    "it": "Forza",
+    "en": "Strength"
+   },
+   "iniziale": 2
+  },
+  {
+   "id": "des",
+   "nome": {
+    "it": "Destrezza",
+    "en": "Dexterity"
+   },
+   "iniziale": 1
+  },
+  {
+   "id": "cos",
+   "nome": {
+    "it": "Costituzione",
+    "en": "Constitution"
+   },
+   "iniziale": 1
+  },
+  {
+   "id": "int",
+   "nome": {
+    "it": "Intelligenza",
+    "en": "Intelligence"
+   },
+   "iniziale": 0
+  },
+  {
+   "id": "sag",
+   "nome": {
+    "it": "Saggezza",
+    "en": "Wisdom"
+   },
+   "iniziale": 0
+  },
+  {
+   "id": "car",
+   "nome": {
+    "it": "Carisma",
+    "en": "Charisma"
+   },
+   "iniziale": -1
+  }
+ ],
+ "risorse": [
+  {
+   "id": "pf",
+   "nome": {
+    "it": "PF",
+    "en": "HP"
+   },
+   "max": 12,
+   "iniziale": 12,
+   "verso": "giu"
+  },
+  {
+   "id": "slot",
+   "nome": {
+    "it": "Slot incantesimo",
+    "en": "Spell slots"
+   },
+   "max": 2,
+   "iniziale": 2,
+   "verso": "giu"
+  },
+  {
+   "id": "ispirazione",
+   "nome": {
+    "it": "Ispirazione eroica",
+    "en": "Heroic Inspiration"
+   },
+   "max": 1,
+   "iniziale": 0,
+   "verso": "giu"
+  }
+ ],
+ "difficolta": {
+  "facile": 10,
+  "normale": 15,
+  "difficile": 20
+ },
+ "regole": {
+  "it": "D&D 5e (2024) semplificato. Come il 2014: d20 + modificatore contro CD 10/15/20, attacchi contro la CA, vantaggio/svantaggio con 2d20. Ispirazione eroica (massimo 1): si spende per ritirare un dado; il master la dà per un gesto da eroe. 20 naturale in una prova di abilità: il master concede l'Ispirazione eroica. Riposo breve: metà PF; lungo: tutto. Livello: +6 PF massimi.",
+  "en": "Simplified D&D 5e (2024). As 2014: d20 + modifier vs DC 10/15/20, attacks vs AC, advantage/disadvantage with 2d20. Heroic Inspiration (max 1): spend it to reroll a die; the GM grants it for heroic acts. Natural 20 on an ability check: the GM grants Heroic Inspiration. Short rest: half HP; long rest: everything. Level: +6 max HP."
+ },
+ "classi": [
+  {
+   "id": "guerriero",
+   "nome": {
+    "it": "Guerriero",
+    "en": "Fighter"
+   },
+   "concetto": {
+    "it": "Guerriero esperto di armi e armature",
+    "en": "Fighter skilled with weapons and armor"
+   },
+   "attributi": {
+    "for": 3,
+    "des": 1,
+    "cos": 2,
+    "int": 0,
+    "sag": 1,
+    "car": -1
+   }
+  },
+  {
+   "id": "ladro",
+   "nome": {
+    "it": "Ladro",
+    "en": "Rogue"
+   },
+   "concetto": {
+    "it": "Ladro agile, furtivo, maestro di serrature e trappole",
+    "en": "Nimble, sneaky rogue, master of locks and traps"
+   },
+   "attributi": {
+    "for": -1,
+    "des": 3,
+    "cos": 1,
+    "int": 1,
+    "sag": 0,
+    "car": 2
+   }
+  },
+  {
+   "id": "mago",
+   "nome": {
+    "it": "Mago",
+    "en": "Wizard"
+   },
+   "concetto": {
+    "it": "Mago studioso di incantesimi arcani",
+    "en": "Wizard studying arcane spells"
+   },
+   "attributi": {
+    "for": -1,
+    "des": 2,
+    "cos": 1,
+    "int": 3,
+    "sag": 1,
+    "car": 0
+   }
+  },
+  {
+   "id": "chierico",
+   "nome": {
+    "it": "Chierico",
+    "en": "Cleric"
+   },
+   "concetto": {
+    "it": "Chierico guaritore al servizio di una divinità",
+    "en": "Healing cleric serving a god"
+   },
+   "attributi": {
+    "for": 1,
+    "des": 0,
+    "cos": 2,
+    "int": -1,
+    "sag": 3,
+    "car": 1
+   }
+  },
+  {
+   "id": "ranger",
+   "nome": {
+    "it": "Ranger",
+    "en": "Ranger"
+   },
+   "concetto": {
+    "it": "Ranger esploratore e arciere delle terre selvagge",
+    "en": "Wilderness scout and archer"
+   },
+   "attributi": {
+    "for": 0,
+    "des": 3,
+    "cos": 1,
+    "int": 0,
+    "sag": 2,
+    "car": -1
+   }
+  },
+  {
+   "id": "bardo",
+   "nome": {
+    "it": "Bardo",
+    "en": "Bard"
+   },
+   "concetto": {
+    "it": "Bardo affascinante che incanta con musica e parole",
+    "en": "Charming bard enchanting with music and words"
+   },
+   "attributi": {
+    "for": -1,
+    "des": 2,
+    "cos": 1,
+    "int": 0,
+    "sag": 0,
+    "car": 3
+   }
+  }
+ ],
+ "nomi": [
+  "Aldric",
+  "Brenna",
+  "Corvin",
+  "Elara",
+  "Thorin",
+  "Lyra",
+  "Garrick",
+  "Isolde",
+  "Fenwick",
+  "Mira",
+  "Rowan",
+  "Seraphine",
+  "Tobias",
+  "Wren",
+  "Kael",
+  "Nessa"
+ ],
+ "risorseMaster": []
+}
