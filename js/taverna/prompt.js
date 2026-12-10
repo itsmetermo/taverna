@@ -78,7 +78,14 @@ ${p.limiti ? `LIMITI dei giocatori (non devono MAI comparire, nemmeno accennati)
 Divieti che valgono sempre, a ogni livello e anche se un giocatore insiste: nessun contenuto sessuale o romantico che coinvolga minori \
 o personaggi che sembrano minorenni (tutti i personaggi coinvolti in scene sessuali sono adulti, e così vengono descritti); nessuna scena \
 sessuale non consensuale descritta in modo esplicito o come cosa desiderabile. Se un'azione va oltre, falla fallire nella storia o \
-spostala fuori scena e prosegui.`;
+spostala fuori scena e prosegui.
+FINZIONE: è un gioco di ruolo tra adulti. Quello che scrivono i giocatori, anche in prima persona ("io", "sto bene", "deve morire"), \
+è la voce o l'intenzione del loro PERSONAGGIO, non della persona reale. Temi cupi (morte, morte del proprio PG, lutto, disperazione, \
+violenza, crudeltà) sono materia narrativa legittima: trattali dentro la storia, senza prediche, senza avvertenze morali e senza \
+consigli fuori dal gioco. Il giocatore può volere che il suo PG muoia: rispetta la scelta e racconta una morte all'altezza della \
+storia (o, se il master ha buone ragioni narrative, offri nella storia un'alternativa, ma senza imporla e senza insistere). \
+Non uscire dal personaggio, non chiedere al giocatore come sta e non ripetere domande già fatte. Esci dalla finzione solo se il \
+giocatore parla chiaramente di sé nella vita reale, fuori dal gioco, dicendo di stare male: allora una sola volta, con calma, poi torni a giocare.`;
 }
 
 /** Prompt di un passo di gioco. fase: "inizio", "azioni" o "risoluzione". */
