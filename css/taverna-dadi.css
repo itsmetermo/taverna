@@ -1,0 +1,39 @@
+/* Taverna: dadi 3D in CSS. Ogni faccia è un poligono ritagliato e messo nello spazio; l'ombra sulla faccia cambia con la luce
+   mentre il dado gira. Effetti per critico (luce d'oro e scintille) e disastro (tremito e lampo rosso). */
+.tv-dadi { flex-wrap: wrap; justify-content: center; max-width: 92%; gap: 18px; }
+.tv-dadi.molti { gap: 14px; }
+.tv-dado3d { position: relative; flex: none; }
+.tv-corpo3d { position: absolute; inset: 0; }
+.tv-faccia { position: absolute; will-change: transform;
+  background: radial-gradient(circle at 50% 42%, var(--chiaro), var(--scuro) 120%); color: var(--numero);
+  font-family: Georgia, "Times New Roman", serif; font-weight: 700; line-height: 1; }
+.tv-faccia span { position: absolute; z-index: 1; transform: translate(-50%, -50%); white-space: nowrap; text-shadow: 0 1px 0 #0007, 0 0 6px #0004; }
+.tv-faccia .tv-sottolineato { text-decoration: underline; text-decoration-thickness: .08em; text-underline-offset: .1em; }
+.tv-faccia-ombra { position: absolute; inset: 0; z-index: 2; background: #000; pointer-events: none; }
+.tv-ombra-dado { position: absolute; left: 8%; right: 8%; bottom: -16%; height: 22%; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, #000c, transparent); filter: blur(2px); }
+.tv-rotola .tv-ombra-dado { opacity: .55; transform: scale(.8); transition: transform .2s, opacity .2s; }
+.tv-dadi:active { cursor: grabbing; }
+.tv-dadi:focus { outline: none; }
+.tv-dadi:focus-visible { outline: 2px dashed #ffffff33; outline-offset: 10px; border-radius: 18px; }
+.tv-lanciato .tv-dadi { outline: none; }
+
+/* Critico: luce d'oro e scintille */
+.tv-esito-critico .tv-alone { background: radial-gradient(circle, #f2c14e, #8a5a10 70%); opacity: .9; animation: tv-oro 1.4s ease-out; }
+@keyframes tv-oro { 0% { transform: scale(1); filter: brightness(1); } 30% { transform: scale(1.35); filter: brightness(1.5); } 100% { transform: scale(1); filter: brightness(1); } }
+.tv-scintilla { position: absolute; left: 50%; top: 55%; width: 7px; height: 7px; border-radius: 50%; background: #ffd76a; box-shadow: 0 0 10px #ffd76a;
+  opacity: 0; pointer-events: none; animation: tv-scintilla 1.1s cubic-bezier(.2, .7, .3, 1) var(--ritardo) forwards; }
+@keyframes tv-scintilla { 0% { transform: translate(-50%, -50%); opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(.3); opacity: 0; } }
+
+/* Disastro: il tavolo trema, lampo rosso */
+.tv-esito-disastro .tv-pista { animation: tv-trema .5s ease-in-out; }
+.tv-esito-disastro .tv-alone { background: radial-gradient(circle, #b8323f, #3b0b12 70%); animation: tv-lampo 1s ease-out; }
+@keyframes tv-trema { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-9px); } 40% { transform: translateX(8px); }
+  60% { transform: translateX(-5px); } 80% { transform: translateX(3px); } }
+@keyframes tv-lampo { 0% { transform: scale(1); filter: brightness(1); } 25% { transform: scale(1.3); filter: brightness(1.8); } 100% { transform: scale(1); filter: brightness(1); } }
+
+/* Successo e fallimento: alone verde o spento */
+.tv-esito-successo .tv-alone { background: radial-gradient(circle, #3e9b63, #133a24 70%); }
+.tv-esito-fallimento .tv-alone { opacity: .2; }
+.tv-esito-parziale .tv-alone { background: radial-gradient(circle, #b8892e, #3b2a0b 70%); }

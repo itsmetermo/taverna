@@ -3,25 +3,30 @@
 import * as db from "./db.js";
 import { carica as caricaRegole, schedaVuota } from "../taverna/regole.js";
 import { inizia, round, riprendi, lancia, continua } from "../taverna/motore.js";
+import { livelloDi } from "../taverna/livelli.js";
+import { fileDi } from "../taverna/turni.js";
 
 export class ErroreTaverna extends Error {}
 
 const RACCOLTA = "taverna";
 const MODALITA = ["semplificate", "complete"];
-const CONTENUTI = ["standard", "maturo", "adulti"];
+const CONTENUTI = ["bambini", "ragazzi", "adulti", "standard", "maturo"]; // standard e maturo: partite create prima dei livelli
 const MAX_GIOCATORI = 6;
 const testo = (v, max) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
-/** Livello dei contenuti, limiti (da non toccare mai) e veli (da sfumare). "adulti" solo con tutti i giocatori maggiorenni. */
+/** Livello (Bambini, Ragazzi, Adulti, più "Esplicito 18+" solo con tutti i giocatori maggiorenni), limiti (da non toccare mai) e veli (da sfumare). */
 function pulisciContenuti(d, vecchi = {}) {
-  const contenuti = d?.contenuti ?? vecchi.contenuti ?? "standard";
+  const contenuti = d?.contenuti ?? vecchi.contenuti ?? "ragazzi";
   if (!CONTENUTI.includes(contenuti)) throw new ErroreTaverna("Livello dei contenuti non valido");
-  if (contenuti === "adulti" && d?.maggiorenni !== true && !(vecchi.contenuti === "adulti" && d?.contenuti === undefined))
-    throw new ErroreTaverna("Per i contenuti per adulti conferma che tutti i giocatori sono maggiorenni");
-  return { contenuti, limiti: testo(d?.limiti ?? vecchi.limiti ?? "", 500), veli: testo(d?.veli ?? vecchi.veli ?? "", 500) };
+  const prima = livelloDi(vecchi);
+  const esplicito = contenuti === "adulti" && (d?.esplicito ?? (vecchi.contenuti === contenuti && prima.esplicito)) === true;
+  // La conferma vale solo per gli Adulti: passando a Bambini o Ragazzi si perde e va ridata.
+  const maggiorenni = contenuti === "adulti" && (d?.maggiorenni === true || (d?.maggiorenni === undefined && (vecchi.maggiorenni === true || prima.esplicito)));
+  if (esplicito && !maggiorenni) throw new ErroreTaverna("Per i contenuti espliciti conferma che tutti i giocatori sono maggiorenni");
+  return { contenuti, esplicito, maggiorenni, limiti: testo(d?.limiti ?? vecchi.limiti ?? "", 500), veli: testo(d?.veli ?? vecchi.veli ?? "", 500) };
 }
 
-async function leggiPartita(id) {
+export async function leggiPartita(id) {
   const p = await db.leggi("elementi", id);
   if (!p || p.raccolta !== RACCOLTA) throw new ErroreTaverna("Partita non trovata");
   return p;
@@ -34,7 +39,7 @@ function pulisciGiocatori(elenco, regole) {
   return elenco.map((g) => {
     const scheda = schedaVuota(regole, {
       nome: testo(g?.nome, 40), concetto: testo(g?.concetto, 200), aspetto: testo(g?.aspetto, 400), storia: testo(g?.storia, 1500),
-      genere: ["uomo", "donna", "altro"].includes(g?.genere) ? g.genere : "", ritratto: testo(g?.ritratto, 500),
+      genere: ["uomo", "donna", "altro"].includes(g?.genere) ? g.genere : "", ritratto: testo(g?.ritratto, 1400),
       classe: g?.classe && typeof g.classe === "object" ? { nome: testo(g.classe.nome, 60), descrizione: testo(g.classe.descrizione, 400) } : null,
     });
     if (!scheda.nome) throw new ErroreTaverna("Ogni personaggio ha bisogno di un nome");
@@ -86,12 +91,14 @@ export async function aggiorna(id, d) {
   const regole = await caricaRegole(p.sistema);
   if (d?.nome !== undefined) p.nome = testo(d.nome, 80) || p.nome;
   if (d?.modalita !== undefined && MODALITA.includes(d.modalita)) p.modalita = d.modalita;
-  if (d?.contenuti !== undefined || d?.limiti !== undefined || d?.veli !== undefined) Object.assign(p, pulisciContenuti(d, p));
+  if (["contenuti", "esplicito", "maggiorenni", "limiti", "veli"].some((k) => d?.[k] !== undefined)) Object.assign(p, pulisciContenuti(d, p));
   if (d?.giocatore !== undefined) {
     const g = p.giocatori[Number(d.giocatore)];
     if (!g) throw new ErroreTaverna("Personaggio non trovato");
     for (const k of ["concetto", "aspetto", "storia"]) if (typeof d[k] === "string") g[k] = testo(d[k], k === "storia" ? 1500 : 400);
-    if (typeof d.ritratto === "string") g.ritratto = testo(d.ritratto, 500) || g.ritratto;
+    if (typeof d.ritratto === "string") g.ritratto = testo(d.ritratto, 1400) || g.ritratto;
+    if (typeof d.ritrattoGrezzo === "string") g.ritrattoGrezzo = testo(d.ritrattoGrezzo, 1200);
+    if (typeof d.ritrattoInquadratura === "string") g.ritrattoInquadratura = testo(d.ritrattoInquadratura, 20);
     for (const r of regole.risorse) {
       if (d.risorse?.[r.id] === undefined) continue;
       const v = Number(d.risorse[r.id]);
@@ -107,7 +114,7 @@ export async function aggiorna(id, d) {
 const inCorso = new Set();
 
 /** Un passo di gioco su una copia: la partita si salva solo se il passo riesce tutto. */
-async function gioca(id, passo) {
+export async function gioca(id, passo) {
   if (inCorso.has(id)) throw new ErroreTaverna("Il master sta già rispondendo");
   inCorso.add(id);
   let p = null;
@@ -131,7 +138,12 @@ export const ROTTE = [
   ["POST", /^\/api\/taverna$/, (_, b) => crea(b)],
   ["GET", /^\/api\/taverna\/(\d+)$/, ([id]) => leggiPartita(+id)],
   ["PUT", /^\/api\/taverna\/(\d+)$/, ([id], b) => aggiorna(+id, b)],
-  ["DELETE", /^\/api\/taverna\/(\d+)$/, async ([id]) => { await leggiPartita(+id); await db.cancella("elementi", +id); return null; }],
+  ["DELETE", /^\/api\/taverna\/(\d+)$/, async ([id]) => {
+    const p = await leggiPartita(+id);
+    await db.cancella("elementi", +id);
+    for (const k of fileDi(p)) await db.cancellaGrezzo("file", k).catch((e) => console.warn("Taverna: file non tolto", k, e));
+    return null;
+  }],
   ["POST", /^\/api\/taverna\/(\d+)\/inizio$/, ([id]) => gioca(+id, async (p, regole) => {
     if (p.iniziata) throw new ErroreTaverna("La partita è già cominciata");
     await inizia(p, regole);
@@ -141,7 +153,7 @@ export const ROTTE = [
     try {
       if (p.inSospeso) await riprendi(p, regole);
       else if (p.tiriInAttesa?.length) await continua(p, regole);
-      else await round(p, regole, b?.azioni);
+      else await round(p, regole, b?.azioni, undefined, b?.modi);
     } catch (e) {
       if (/^(Scrivi almeno|Prima lancia|Lancia prima)/.test(e.message)) throw new ErroreTaverna(e.message);
       throw e;

@@ -7,7 +7,7 @@ import { elenco as elencoSistemi, testo } from "../sistemi.js";
 import { risorsa } from "../risorse.js";
 import { carica as caricaRegole } from "../taverna/regole.js";
 import { scriviRitratto } from "../taverna/ritratto.js";
-import { immagine, descrizioneRitratto } from "../taverna/immagini.js";
+import { immagine, descrizioneRitratto, impostaSicuro } from "../taverna/immagini.js";
 import { passoClasse } from "./taverna-classe.js";
 
 const PASSI = ["mondo", "personaggio", "nome", "descrivi", "origine", "compagno", "classe"];
@@ -45,7 +45,8 @@ const PASSO = {
     const griglia = el("div", { class: "tv-griglia" });
     const scheda = (nome, attiva) => el("button", { class: "tv-btn", type: "button", "aria-pressed": String(attiva),
       onclick: () => { stato.scheda = nome; stato.ridisegna(); } }, t(`taverna.crea.${nome}`));
-    const voci = stato.scheda === "tuoi" ? stato.mondiTuoi : stato.mondi;
+    // I mondi pronti adatti alla fascia scelta (Bambini, Ragazzi, Adulti); i propri sempre.
+    const voci = stato.scheda === "tuoi" ? stato.mondiTuoi : stato.mondi.filter((m) => !m.fasce || m.fasce.includes(stato.contenuti));
     const disegnaEroe = () => {
       const m = stato.mondo;
       if (stato.nuovoMondo) {
@@ -71,17 +72,23 @@ const PASSO = {
         onclick: () => { stato.nuovoMondo = true; stato.ridisegna(); } },
         el("span", { class: "tv-num" }, String(voci.length + 1)), el("span", { class: "tv-nome" }, t("taverna.crea.crea_mondo"))));
     disegnaEroe();
-    const maggiorenni = el("label", { class: "riga spunta", hidden: stato.contenuti !== "adulti" },
-      el("input", { type: "checkbox", id: "tv-maggiorenni", checked: stato.maggiorenni, onchange: (e) => { stato.maggiorenni = e.target.checked; } }),
-      el("span", {}, t("taverna.maggiorenni")));
+    const esplicito = el("label", { class: "riga spunta", hidden: stato.contenuti !== "adulti" },
+      el("input", { type: "checkbox", id: "tv-esplicito", checked: Boolean(stato.esplicito), onchange: (e) => { stato.esplicito = e.target.checked; } }),
+      el("span", {}, t("taverna.livello_contenuti.esplicito")));
+    const livelli = el("div", { class: "tv-livelli", role: "radiogroup", "aria-label": t("taverna.livello_contenuti.titolo") },
+      ...["bambini", "ragazzi", "adulti"].map((c) => el("button", { type: "button", class: "tv-livello", "data-livello": c, role: "radio",
+        "aria-checked": String(stato.contenuti === c), onclick: () => {
+          stato.contenuti = c;
+          impostaSicuro(c !== "adulti");
+          if (c !== "adulti") stato.esplicito = false;
+          if (!stato.mondi.find((m) => m.id === stato.mondo?.id)?.fasce?.includes(c) && !stato.mondo?.proprio) stato.mondo = stato.mondi.find((m) => m.fasce?.includes(c)) ?? stato.mondo;
+          stato.ridisegna();
+        } }, el("strong", {}, t(`taverna.livello_contenuti.${c}`)), el("span", {}, t(`taverna.livello_contenuti.${c}_aiuto`)))));
     return el("div", {}, eroe,
+      el("p", { class: "tv-maiusc" }, t("taverna.livello_contenuti.titolo")), livelli, esplicito,
       el("div", { class: "tv-schede" }, scheda("principali", stato.scheda !== "tuoi"), scheda("tuoi", stato.scheda === "tuoi")),
       griglia,
       el("details", { class: "tv-opzioni" }, el("summary", {}, t("taverna.crea.opzioni")),
-        el("label", { for: "tv-contenuti" }, t("taverna.contenuti")),
-        el("select", { class: "tv-campo", id: "tv-contenuti", onchange: (e) => { stato.contenuti = e.target.value; maggiorenni.hidden = e.target.value !== "adulti"; } },
-          ["standard", "maturo", "adulti"].map((c) => el("option", { value: c, selected: stato.contenuti === c }, t(`taverna.contenuti.${c}`)))),
-        maggiorenni,
         el("label", { for: "tv-modalita" }, t("taverna.regole")),
         el("select", { class: "tv-campo", id: "tv-modalita", onchange: (e) => { stato.modalita = e.target.value; } },
           ["semplificate", "complete"].map((m) => el("option", { value: m, selected: stato.modalita === m }, t(`taverna.modalita.${m}`)))),
@@ -151,7 +158,8 @@ const pronto = (stato) => ({
 
 export default async function crea(main) {
   const [mondi, tuoi, salvati, sistemi] = await Promise.all([mondiPronti(), api.get("/api/taverna-mondi"), api.get("/api/taverna-personaggi"), elencoSistemi()]);
-  const stato = { passo: 0, mondi, mondiTuoi: tuoi.map(mondoProprio), salvati, sistemi, mondo: mondi[0], contenuti: "standard", modalita: "semplificate" };
+  const stato = { passo: 0, mondi, mondiTuoi: tuoi.map(mondoProprio), salvati, sistemi, mondo: mondi[0], contenuti: "ragazzi", esplicito: false, modalita: "semplificate" };
+  impostaSicuro(true); // si parte da Ragazzi: immagini col filtro
   const root = el("div", { class: "tv tv-crea" });
   const continua = el("button", { class: "tv-continua", type: "button", id: "tv-continua", onclick: () => avanti() });
   stato.aggiorna = () => {
@@ -194,7 +202,7 @@ export default async function crea(main) {
       const sistema = stato.sistemi.find((s) => s.id === mondo.sistema);
       const [p] = await Promise.all([api.post("/api/taverna", {
         nome: `${nomeMondo} · ${pg.nome}`, sistema: mondo.sistema, sistemaNome: testo(sistema?.nome), modalita: stato.modalita, lingua: linguaCorrente(),
-        contenuti: stato.contenuti, maggiorenni: Boolean(stato.maggiorenni), limiti: stato.limiti, veli: stato.veli,
+        contenuti: stato.contenuti, esplicito: Boolean(stato.esplicito), maggiorenni: Boolean(stato.esplicito), limiti: stato.limiti, veli: stato.veli,
         tema: mondo.proprio ? stato.tema ?? testo(mondo.descrizione) : "", mondoNome: testo(mondo.nome), mondo: testo(mondo.descrizione), mondoId: mondo.id,
         partenza: testo(mondo.partenza), stile: mondo.stile, immagine: mondo.immagine, compagno, giocatori: [pg],
       }), new Promise((ok) => setTimeout(ok, 1800))]);

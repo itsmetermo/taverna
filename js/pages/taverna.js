@@ -3,10 +3,11 @@
 import { api } from "../api.js";
 import { el } from "../dom.js";
 import { t } from "../i18n.js";
-import { immagine } from "../taverna/immagini.js";
+import { immagine, impostaSicuro } from "../taverna/immagini.js";
 import partita from "./taverna-partita.js";
 import crea from "./taverna-crea.js";
 import { masterPronto, riquadroChiave } from "./taverna-chiave.js";
+import { riquadroPro } from "./taverna-pro.js";
 
 /** Il router sostituisce il contenuto di main: un messaggio di errore resta dentro l'aspetto della Taverna. */
 function errore(main, e) {
@@ -16,6 +17,7 @@ function errore(main, e) {
 
 export default async function taverna(main, parametri) {
   const id = Number(parametri.get("id"));
+  impostaSicuro(true); // elenco delle partite: immagini col filtro (la partita per adulti lo toglie da sé)
   try {
     if (Number.isInteger(id) && id > 0) return await partita(main, id, parametri.get("avvia") === "1");
     if (parametri.get("crea") === "1") return await crea(main);
@@ -39,11 +41,12 @@ export default async function taverna(main, parametri) {
       : [el("li", { class: "tv-sotto" }, t("taverna.vuota"))]));
   };
   const chiave = el("div");
-  const mostraChiave = () => chiave.replaceChildren(riquadroChiave(() => setTimeout(() => chiave.replaceChildren(), 1200)));
-  if (!(await masterPronto())) mostraChiave();
+  // ⚙: chiave del master (gratis) e, sotto, la chiave facoltativa del proprio servizio di immagini a pagamento.
+  const mostraImpostazioni = () => chiave.replaceChildren(riquadroChiave(() => {}), riquadroPro());
+  if (!(await masterPronto())) chiave.replaceChildren(riquadroChiave(() => setTimeout(() => chiave.replaceChildren(), 1200)));
   main.append(el("div", { class: "tv" }, el("div", { class: "tv-colonna" },
     el("div", { class: "tv-riga", style: "justify-content:space-between;align-items:center" }, el("h1", {}, t("nav.taverna")),
-      el("button", { class: "tv-icona tv-muto", type: "button", id: "tv-impostazioni", "aria-label": t("taverna.chiave.titolo"), onclick: mostraChiave }, "⚙")),
+      el("button", { class: "tv-icona tv-muto", type: "button", id: "tv-impostazioni", "aria-label": t("taverna.chiave.titolo"), onclick: mostraImpostazioni }, "⚙")),
     el("p", { class: "tv-sotto" }, t("taverna.intro")),
     chiave,
     el("a", { class: "tv-nuovo", href: "#/taverna?crea=1", id: "tv-nuova" },

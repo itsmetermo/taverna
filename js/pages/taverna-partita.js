@@ -1,22 +1,28 @@
 /* Taverna: il tavolo di gioco. Un racconto che scorre come un libro, tre azioni proposte con l'abilità,
-   il dado da trascinare quando serve un tiro e una casella per scrivere l'azione a mano. */
+   il dado da trascinare quando serve un tiro e, come in AI Dungeon, i modi Fai / Di' / Racconta / Vedi
+   con Riprova, Continua, Annulla, le versioni del master e il testo modificabile. */
 import { api } from "../api.js";
 import { el } from "../dom.js";
 import { linguaCorrente, t } from "../i18n.js";
 import { testo as tx } from "../sistemi.js";
 import { carica as caricaRegole } from "../taverna/regole.js";
 import { anteprima } from "../taverna/dadi.js";
-import { immagine, descrizioneRitratto } from "../taverna/immagini.js";
+import { immagine, descrizioneRitratto, impostaSicuro } from "../taverna/immagini.js";
+import { immaginiSicure } from "../taverna/livelli.js";
 import * as voce from "../taverna/voce.js";
-import { nomiDaColorare, paragrafi, intestazioneScena, mossa, cambi } from "./taverna-testo.js";
+import { nomiDaColorare, paragrafi } from "./taverna-testo.js";
 import { lancioDado } from "./taverna-dado.js";
 import { apriScheda } from "./taverna-scheda.js";
+import { barraComandi } from "./taverna-comandi.js";
+import { racconto, proposte } from "./taverna-racconto.js";
+import { figuraStoria, immagineVoce, apriPrompt } from "./taverna-prompt.js";
 
 const CHIAVE_VOCE = "tv_voce";
 
 export default async function partita(main, id, avviaSubito = false) {
   let p = await api.get(`/api/taverna/${id}`);
   const regole = await caricaRegole(p.sistema);
+  impostaSicuro(immaginiSicure(p));
   let occupato = false;
   let errore = "";
   let lettoFinoA = p.storia.length;
@@ -24,13 +30,16 @@ export default async function partita(main, id, avviaSubito = false) {
 
   const pgDiTurno = () => p.giocatori[p.round % p.giocatori.length];
   const storia = el("div", { class: "tv-storia", id: "tv-storia" });
-  const area = el("textarea", { rows: 1, id: "tv-azione", placeholder: t("taverna.scrivi_azione"),
-    onkeydown: (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); invia(); } } });
-  const tastoInvia = el("button", { type: "button", id: "tv-invia", "aria-label": t("taverna.invia"), onclick: () => invia() }, "↑");
-  const piede = el("div", { class: "tv-piede" },
-    el("div", {}, el("div", { class: "tv-scrivi" }, area, tastoInvia), el("p", { class: "tv-avviso-ia" }, t("taverna.avviso_ia"))));
+  const barra = barraComandi({
+    invia: (testo, modo) => passo("round", { azioni: { [pgDiTurno().nome]: testo }, modi: { [pgDiTurno().nome]: modo } }),
+    vedi: (testo) => passo("vedi", { testo }),
+    continua: () => passo("continua"),
+    riprova: () => passo(p.inSospeso ? "round" : "riprova", {}),
+    annulla: () => passo("annulla"),
+  });
+  const piede = el("div", { class: "tv-piede" }, el("div", {}, barra.elemento, el("p", { class: "tv-avviso-ia" }, t("taverna.avviso_ia"))));
   const ritratto = el("button", { class: "tv-icona", type: "button", id: "tv-scheda", "aria-label": t("taverna.scheda"),
-    onclick: () => apriScheda(p, regole) });
+    onclick: () => apriScheda(p, regole, { aggiornata: (nuova) => { p = nuova; disegna(); } }) });
   const altoparlante = voce.disponibile() ? el("button", { class: "tv-icona tv-muto", type: "button", id: "tv-voce",
     "aria-pressed": String(voceAccesa), "aria-label": t("taverna.voce"),
     onclick: () => {
@@ -50,21 +59,27 @@ export default async function partita(main, id, avviaSubito = false) {
   /** Testo di una proposta con i nomi colorati (senza il paragrafo intorno). */
   const nomiInTesto = (s) => [...(paragrafi(s, nomiDaColorare(p))[0]?.childNodes ?? [s])];
 
+  /** Scheda Prompt di un'immagine della storia. */
+  async function apriImmagine(i) {
+    const pro = await api.get("/api/taverna-pro").catch(() => ({ attivo: false }));
+    const v = () => p.storia[i];
+    apriPrompt({
+      titolo: t("taverna.prompt.titolo"), tipo: "scena", dati: v(), proAttivo: pro.attivo,
+      anteprima: (d) => immagineVoce(d, "tv-grande"),
+      scriviPrompt: async (descrizione) => (await api.post(`/api/taverna/${id}/immagine/prompt`, { tipo: "scena", descrizione })).prompt,
+      genera: async (campi) => { p = await api.put(`/api/taverna/${id}/storia/${i}/immagine`, campi); disegna(); return v(); },
+      versioni: { quante: () => v()?.versioni?.length ?? 0,
+        scegli: async (k) => { p = await api.post(`/api/taverna/${id}/storia/${i}/immagine/versione`, { indice: k }); disegna(); return v(); } },
+    });
+  }
+
   function disegnaStoria() {
-    const nomi = nomiDaColorare(p);
-    const pezzi = [];
-    let scena = "";
-    p.storia.forEach((v, i) => {
-      if (v.tipo === "master") {
-        const chiave = v.scena ? `${v.scena.titolo}|${v.scena.luogo}|${v.scena.momento}` : "";
-        if (v.scena && chiave !== scena) { pezzi.push(intestazioneScena(v.scena, p.mondo.nome)); scena = chiave; }
-        pezzi.push(...paragrafi(v.testo, nomi), cambi(v.cambi, regole));
-      } else if (v.tipo === "azioni") {
-        const tiri = p.storia.slice(i + 1).find((x) => x.tipo === "tiri" && x.round === v.round)?.tiri ?? [];
-        for (const [nome, azione] of Object.entries(v.azioni)) pezzi.push(mossa(nome, azione, p, tiri.find((x) => x.giocatore === nome), regole));
-      } else if (v.tipo === "tiri") {
-        pezzi.push(cambi(v.cambi, regole));
-      }
+    const pezzi = racconto(p, regole, {
+      occupato,
+      modifica: async (i, testo, giocatore) => { p = await api.put(`/api/taverna/${id}/storia/${i}`, { testo, giocatore }); disegna(); },
+      torna: (i) => passo("torna", { indice: i }),
+      versione: (k) => passo("versione", { indice: k }),
+      figura: (v, i) => figuraStoria(v, () => apriImmagine(i)),
     });
     if (occupato) pezzi.push(el("p", { class: "tv-pensa" }, t("taverna.pensa")));
     if (errore) pezzi.push(el("p", { class: "tv-errore", role: "alert", id: "tv-errore" }, errore));
@@ -75,13 +90,9 @@ export default async function partita(main, id, avviaSubito = false) {
     } else if (!occupato && p.tiriInAttesa?.some((x) => !x.risultato)) {
       pezzi.push(el("button", { class: "tv-btn", type: "button", id: "tv-lancia", onclick: () => lanciaInAttesa() }, `🎲 ${t("taverna.dado.lancia")}`));
     } else if (!occupato && p.iniziata && p.suggerimenti.length) {
-      const pg = pgDiTurno();
-      pezzi.push(el("ol", { class: "tv-proposte" }, p.suggerimenti.map((s, n) => el("li", {},
-        el("button", { class: `tv-proposta${s.attributo ? "" : " senza-tiro"}`, type: "button", onclick: () => scegli(s, pg) },
-          el("span", { class: "tv-n" }, String(n + 1)),
-          el("span", {}, el("b", {}, s.abilita || (s.attributo ? tx(regole.attributi.find((a) => a.id === s.attributo)?.nome) : t("taverna.nessun_tiro"))),
-            nomiInTesto(s.testo)))))));
+      pezzi.push(proposte(p, regole, pgDiTurno(), scegli, nomiInTesto));
     }
+    if (p.iniziata) pezzi.push(barra.comandi);
     storia.replaceChildren(...pezzi.filter(Boolean));
   }
 
@@ -90,10 +101,15 @@ export default async function partita(main, id, avviaSubito = false) {
     ritratto.replaceChildren(immagine(pg.ritratto || descrizioneRitratto(pg, p.mondo.stile),
       { alt: "", iniziali: pg.nome.slice(0, 2), larghezza: 256, altezza: 256 }));
     disegnaStoria();
-    area.disabled = occupato || !p.iniziata || Boolean(p.tiriInAttesa?.length) || Boolean(p.inSospeso);
-    tastoInvia.disabled = area.disabled;
-    area.placeholder = occupato ? t("taverna.pensa")
-      : p.giocatori.length > 1 ? t("taverna.cosa_fa", { nome: pgDiTurno().nome }) : t("taverna.scrivi_azione");
+    const dadiLanciati = p.tiriInAttesa?.some((x) => x.risultato);
+    barra.aggiorna({
+      occupato,
+      bloccata: !p.iniziata || Boolean(p.tiriInAttesa?.length) || Boolean(p.inSospeso),
+      puoRiprovare: Boolean(p.inSospeso) || (Boolean(p.ultimoMaster?.foto) && !dadiLanciati),
+      puoContinuare: p.iniziata && !p.tiriInAttesa?.length && !p.inSospeso,
+      puoAnnullare: (p.annulla?.length ?? 0) > 0,
+      segnaposto: p.giocatori.length > 1 ? t("taverna.cosa_fa", { nome: pgDiTurno().nome }) : t("taverna.scrivi_azione"),
+    });
   }
 
   async function passo(tipo, corpo) {
@@ -104,7 +120,7 @@ export default async function partita(main, id, avviaSubito = false) {
     storia.lastElementChild?.scrollIntoView({ block: "end", behavior: "smooth" });
     try {
       p = await api.post(`/api/taverna/${id}/${tipo}`, corpo);
-      if (tipo === "round") area.value = "";
+      if (tipo === "round" && corpo?.azioni) barra.svuota();
     } catch (e) {
       errore = e.message;
       p = await api.get(`/api/taverna/${id}`).catch(() => p); // i dadi già lanciati restano salvati
@@ -115,7 +131,7 @@ export default async function partita(main, id, avviaSubito = false) {
     // Si torna all'inizio di ciò che è appena arrivato, come girando pagina.
     const prima = storia.querySelectorAll(".tv-mossa");
     (prima[prima.length - 1] ?? storia.lastElementChild)?.scrollIntoView({ block: "start", behavior: "smooth" });
-    if (voceAccesa && p.storia.length > lettoFinoA) leggiUltimo();
+    if (voceAccesa && p.storia.length > lettoFinoA && !["annulla", "torna", "vedi"].includes(tipo)) leggiUltimo();
     lettoFinoA = p.storia.length;
     if (p.tiriInAttesa?.some((x) => !x.risultato)) lanciaInAttesa();
   }
@@ -171,12 +187,6 @@ export default async function partita(main, id, avviaSubito = false) {
       }
     }
     return true;
-  }
-
-  function invia() {
-    const testo = area.value.trim();
-    if (!testo || area.disabled) return;
-    passo("round", { azioni: { [pgDiTurno().nome]: testo } });
   }
 
   main.append(el("div", { class: "tv tv-tavolo" },

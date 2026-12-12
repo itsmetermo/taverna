@@ -1,95 +1,105 @@
 /* Taverna: un passo di gioco. I giocatori agiscono → il master AI chiede i tiri → l'app tira → il master racconta l'esito.
-   Usa lo stesso servizio AI delle note (Impostazioni › Note AI, o il Cervello sul PC). */
+   Come in AI Dungeon: ogni turno si può annullare, l'ultima risposta del master si può rifare (stessi dadi) e sfogliare,
+   e con "Continua" il master va avanti senza un'azione del giocatore. Usa lo stesso servizio AI delle note. */
 import { chat } from "../locale/note-ai.js";
+import { chiediMaster, spazioContesto } from "./master.js";
 import { promptGioco, promptRiassunto, storiaRecente } from "./prompt.js";
-import { leggiRisposta, applicaRisposta, applicaEffettiTiri, avanzaScadenze, trovaPG } from "./stato.js";
+import { applicaRisposta, applicaEffettiTiri, avanzaScadenze, trovaPG } from "./stato.js";
 import { tira } from "./dadi.js";
+import { aggiungiRicordo } from "./ricordi.js";
+import { fotografa, ripristina, inizioTurno, registraMaster, aggiungiVersione } from "./turni.js";
 
 const DA_RIASSUMERE = 30; // voci di storia non riassunte oltre le quali si comprime
 const DA_TENERE = 12;
+export const MODI = ["fai", "di", "racconta"];
+export { chiediMaster, spazioContesto };
+const voce = (tipo, dati) => ({ tipo, round: dati.round, ...dati });
 
-/** Chiede al master; se il JSON è rotto riprova una volta, poi tiene almeno il testo come racconto. */
-export async function chiediMaster(prompt, chiama = chat) {
-  const prima = await chiama(prompt);
-  try {
-    return leggiRisposta(prima);
-  } catch (e) {
-    console.warn("Taverna: risposta non valida, riprovo", e.message);
-  }
-  const seconda = await chiama(`${prompt}\n\nIMPORTANTE: la risposta precedente non era JSON valido. Rispondi SOLO con l'oggetto JSON.`);
-  try {
-    return leggiRisposta(seconda);
-  } catch {
-    let narrazione = String(seconda ?? "").replace(/<think>[\s\S]*?<\/think>/g, "").trim();
-    // JSON troncato: si recupera almeno il racconto, mai il JSON grezzo.
-    if (/^\s*(```|\{)|"narrazione"/.test(narrazione)) {
-      const m = narrazione.match(/"narrazione"\s*:\s*"((?:[^"\\]|\\.)*)/);
-      try {
-        narrazione = m ? JSON.parse(`"${m[1].replace(/\\$/, "")}"`) : "";
-      } catch {
-        narrazione = "";
-      }
+/** Applica una risposta del master alla fase giusta. È ripetibile: serve anche a Riprova e alle versioni. */
+function applicaMaster(p, regole, fase, r, dati) {
+  if (fase === "azioni") {
+    const visti = new Set();
+    const richieste = r.tiri.filter((t) => {
+      const pg = trovaPG(p, t.giocatore);
+      if (!pg || visti.has(pg.nome)) return false;
+      visti.add(pg.nome);
+      t.giocatore = pg.nome;
+      return true;
+    });
+    if (richieste.length) {
+      // Solo la preparazione: l'esito arriva dopo che il giocatore ha lanciato i dadi.
+      applicaRisposta(p, regole, { ...r, cambi: [], suggerimenti: [] });
+      if (r.narrazione) p.storia.push(voce("master", { round: p.round, testo: r.narrazione, cambi: [], scena: r.scena }));
+      p.tiriInAttesa = richieste.map((t) => ({ giocatore: t.giocatore, attributo: String(t.attributo ?? ""), difficolta: t.difficolta,
+        vantaggio: Math.sign(Number(t.vantaggio) || 0), motivo: String(t.motivo ?? "").slice(0, 200), abilita: String(t.abilita ?? "").slice(0, 40) }));
+      p.azioniInAttesa = dati.azioni;
+      if (dati.modi) p.modiInAttesa = dati.modi;
+      return;
     }
-    narrazione = narrazione.slice(0, 6000);
-    if (!narrazione) throw new Error("il master non ha risposto");
-    return { narrazione, tiri: [], cambi: [], nemici: null, memoria: [], combattimento: null, suggerimenti: [], mondo: null, scena: null, entita: [] };
   }
+  if (fase === "risoluzione") delete p.inSospeso;
+  const fatti = applicaRisposta(p, regole, fase === "inizio" ? { ...r, cambi: [] } : { ...r, tiri: [] });
+  p.storia.push(voce("master", { round: fase === "inizio" ? 0 : p.round, testo: r.narrazione || "…", cambi: fatti, scena: r.scena }));
+  if (fase === "inizio") p.iniziata = true;
+  aggiungiRicordo(p, r.ricordo);
 }
 
-const voce = (tipo, dati) => ({ tipo, round: dati.round, ...dati });
+/** Chiede al master una fase, la applica e la ricorda per Riprova. */
+async function turnoMaster(p, regole, fase, dati, chiama) {
+  const spazio = await spazioContesto();
+  const r = await chiediMaster(promptGioco(p, regole, p.sistemaNome, fase, { ...dati, spazio, conta: true }), chiama);
+  registraMaster(p, fotografa(p), fase, dati, r);
+  applicaMaster(p, regole, fase, r, dati);
+}
 
 /** Scena d'apertura: crea il mondo (se serve), il gancio e la prima missione. */
 export async function inizia(p, regole, chiama = chat) {
-  const r = await chiediMaster(promptGioco(p, regole, p.sistemaNome, "inizio"), chiama);
-  const fatti = applicaRisposta(p, regole, { ...r, cambi: [] });
-  p.storia.push(voce("master", { round: 0, testo: r.narrazione || "…", cambi: fatti, scena: r.scena }));
-  p.iniziata = true;
+  inizioTurno(p);
+  await turnoMaster(p, regole, "inizio", {}, chiama);
 }
 
-/** Un round. azioni: { "nome PG": "cosa fa" }.
+/** Un round. azioni: { "nome PG": "cosa fa" }; modi: { "nome PG": "fai" | "di" | "racconta" }.
     Se prima del round il giocatore ha già tirato per un'azione proposta (p.tiriPronti), si va dritti al racconto dell'esito.
     Altrimenti il master legge le azioni: se chiede tiri, il round si ferma in p.tiriInAttesa finché il giocatore non lancia i dadi. */
-export async function round(p, regole, azioni, chiama = chat) {
+export async function round(p, regole, azioni, chiama = chat, modi = {}) {
   if (p.tiriInAttesa?.length) throw new Error("Prima lancia i dadi che il master ha chiesto");
   const pulite = {};
+  const modiPuliti = {};
   for (const g of p.giocatori) {
     const a = azioni && Object.hasOwn(azioni, g.nome) && typeof azioni[g.nome] === "string" ? azioni[g.nome].trim().slice(0, 1500) : "";
-    if (a) pulite[g.nome] = a;
+    if (!a) continue;
+    pulite[g.nome] = a;
+    const m = modi && Object.hasOwn(modi, g.nome) ? modi[g.nome] : "fai";
+    if (MODI.includes(m) && m !== "fai") modiPuliti[g.nome] = m;
   }
   if (!Object.keys(pulite).length) throw new Error("Scrivi almeno un'azione");
+  inizioTurno(p);
   p.round += 1;
   avanzaScadenze(p);
-  p.storia.push(voce("azioni", { round: p.round, azioni: pulite }));
+  const dati = { azioni: pulite, ...(Object.keys(modiPuliti).length ? { modi: modiPuliti } : {}) };
+  p.storia.push(voce("azioni", { round: p.round, ...dati }));
 
   // Un tiro preparato vale solo per l'azione per cui è stato lanciato (stesso testo): uno rimasto da prima si scarta.
   const pronti = (p.tiriPronti ?? []).filter((t) => pulite[t.giocatore] && t.motivo === pulite[t.giocatore].slice(0, 200));
   delete p.tiriPronti;
   if (pronti.length) {
     registraTiri(p, regole, pronti);
-    await risolvi(p, regole, pronti, chiama, pulite);
+    await risolvi(p, regole, pronti, chiama, dati);
     return compatta(p, chiama);
   }
+  await turnoMaster(p, regole, "azioni", dati, chiama);
+  if (!p.tiriInAttesa?.length) await compatta(p, chiama);
+}
 
-  const r = await chiediMaster(promptGioco(p, regole, p.sistemaNome, "azioni", { azioni: pulite }), chiama);
-  const visti = new Set();
-  const richieste = r.tiri.filter((t) => {
-    const pg = trovaPG(p, t.giocatore);
-    if (!pg || visti.has(pg.nome)) return false;
-    visti.add(pg.nome);
-    t.giocatore = pg.nome;
-    return true;
-  });
-  if (!richieste.length) {
-    const fatti = applicaRisposta(p, regole, r);
-    p.storia.push(voce("master", { round: p.round, testo: r.narrazione || "…", cambi: fatti, scena: r.scena }));
-    return compatta(p, chiama);
-  }
-  // Solo la preparazione: l'esito arriva dopo che il giocatore ha lanciato i dadi.
-  applicaRisposta(p, regole, { ...r, cambi: [], suggerimenti: [] });
-  if (r.narrazione) p.storia.push(voce("master", { round: p.round, testo: r.narrazione, cambi: [], scena: r.scena }));
-  p.tiriInAttesa = richieste.map((t) => ({ giocatore: t.giocatore, attributo: String(t.attributo ?? ""), difficolta: t.difficolta,
-    vantaggio: Math.sign(Number(t.vantaggio) || 0), motivo: String(t.motivo ?? "").slice(0, 200), abilita: String(t.abilita ?? "").slice(0, 40) }));
-  p.azioniInAttesa = pulite;
+/** "Continua": il master porta avanti la scena senza un'azione del giocatore. */
+export async function prosegui(p, regole, chiama = chat) {
+  if (p.tiriInAttesa?.length) throw new Error("Prima lancia i dadi che il master ha chiesto");
+  if (!p.iniziata) throw new Error("La partita non è ancora cominciata");
+  inizioTurno(p);
+  p.round += 1;
+  avanzaScadenze(p);
+  await turnoMaster(p, regole, "continua", {}, chiama);
+  await compatta(p, chiama);
 }
 
 /** Lancio dei dadi chiesto dal giocatore. Con "indice" lancia un tiro chiesto dal master,
@@ -114,11 +124,12 @@ export async function continua(p, regole, chiama = chat) {
   if (!p.tiriInAttesa?.length) throw new Error("Nessun tiro in attesa");
   if (p.tiriInAttesa.some((t) => !t.risultato)) throw new Error("Lancia prima tutti i dadi");
   const tiri = p.tiriInAttesa.map((t) => t.risultato);
-  const azioni = p.azioniInAttesa;
+  const dati = { azioni: p.azioniInAttesa, ...(p.modiInAttesa ? { modi: p.modiInAttesa } : {}) };
   delete p.tiriInAttesa;
   delete p.azioniInAttesa;
+  delete p.modiInAttesa;
   registraTiri(p, regole, tiri);
-  await risolvi(p, regole, tiri, chiama, azioni);
+  await risolvi(p, regole, tiri, chiama, dati);
   await compatta(p, chiama);
 }
 
@@ -129,29 +140,66 @@ function registraTiri(p, regole, tiri) {
 
 /** Racconto dell'esito dei tiri. Se l'AI non risponde, i tiri restano salvati (inSospeso):
     riprovando non si ritira, si chiede solo di nuovo il racconto. */
-async function risolvi(p, regole, tiri, chiama, azioni) {
-  let esito;
+async function risolvi(p, regole, tiri, chiama, dati = {}) {
   try {
-    esito = await chiediMaster(promptGioco(p, regole, p.sistemaNome, "risoluzione", { tiri, azioni }), chiama);
+    await turnoMaster(p, regole, "risoluzione", { ...dati, tiri }, chiama);
   } catch (e) {
     p.inSospeso = true;
     e.salvaComunque = true;
     throw e;
   }
-  delete p.inSospeso;
-  const fatti = applicaRisposta(p, regole, { ...esito, tiri: [] });
-  p.storia.push(voce("master", { round: p.round, testo: esito.narrazione || "…", cambi: fatti, scena: esito.scena }));
 }
 
 /** Riprende un round rimasto a metà dopo i tiri. */
 export async function riprendi(p, regole, chiama = chat) {
   const ultimi = [...p.storia].reverse().find((v) => v.tipo === "tiri");
   if (!p.inSospeso || !ultimi) throw new Error("Niente da riprendere");
-  await risolvi(p, regole, ultimi.tiri, chiama);
+  const azioni = [...p.storia].reverse().find((v) => v.tipo === "azioni" && v.round === ultimi.round);
+  await risolvi(p, regole, ultimi.tiri, chiama, azioni ? { azioni: azioni.azioni, ...(azioni.modi ? { modi: azioni.modi } : {}) } : {});
   await compatta(p, chiama);
 }
 
-/** Riassunto progressivo: se fallisce si riprova al round dopo, il gioco non si ferma. */
+/** Le immagini create con "Vedi" dopo la risposta del master restano anche cambiandone la versione. */
+const immaginiDopo = (p, foto) => p.storia.slice(foto.storia).filter((v) => v.tipo === "immagine");
+
+/** "Riprova": rifà l'ultima risposta del master con gli stessi dati e gli stessi dadi; la vecchia resta come versione. */
+export async function riprova(p, regole, chiama = chat) {
+  if (p.inSospeso) return riprendi(p, regole, chiama);
+  const u = p.ultimoMaster;
+  if (!u?.foto) throw new Error("Non c'è una risposta del master da rifare");
+  if (p.tiriInAttesa?.some((t) => t.risultato)) throw new Error("Hai già lanciato i dadi: annulla il turno per rifarlo");
+  const corrente = u.versioni[u.scelta];
+  const immagini = immaginiDopo(p, u.foto);
+  ripristina(p, u.foto);
+  let r;
+  try {
+    const spazio = await spazioContesto();
+    r = await chiediMaster(promptGioco(p, regole, p.sistemaNome, u.fase, { ...u.dati, spazio, variante: u.versioni.length }), chiama);
+  } catch (e) {
+    applicaMaster(p, regole, u.fase, corrente, u.dati); // se l'AI non risponde resta la versione di prima
+    p.storia.push(...immagini);
+    throw e;
+  }
+  aggiungiVersione(u, r);
+  applicaMaster(p, regole, u.fase, r, u.dati);
+  p.storia.push(...immagini);
+  if (!p.tiriInAttesa?.length) await compatta(p, chiama);
+}
+
+/** Sceglie una delle versioni dell'ultima risposta del master (◀ ▶). */
+export function scegliVersione(p, regole, indice) {
+  const u = p.ultimoMaster;
+  if (!u?.versioni?.[indice]) throw new Error("Versione non trovata");
+  if (p.tiriInAttesa?.some((t) => t.risultato)) throw new Error("Hai già lanciato i dadi: annulla il turno per cambiare versione");
+  const immagini = immaginiDopo(p, u.foto);
+  ripristina(p, u.foto);
+  applicaMaster(p, regole, u.fase, u.versioni[indice], u.dati);
+  p.storia.push(...immagini);
+  u.scelta = indice;
+}
+
+/** Riassunto progressivo: se fallisce si riprova al round dopo, il gioco non si ferma.
+    Il riassunto precedente (anche corretto a mano dal giocatore) entra nel nuovo. */
 export async function compatta(p, chiama = chat) {
   const aperte = p.storia.filter((v) => !v.nelRiassunto && v.tipo !== "errore");
   if (aperte.length <= DA_RIASSUMERE) return;

@@ -1,5 +1,8 @@
 /* Taverna: istruzioni per il master AI. L'AI racconta e chiede i tiri; dadi, numeri e schede li gestisce l'app. */
 
+import { costruisci, rigaStoria, rigaAzione, SPAZIO } from "./contesto.js";
+import { istruzioniContenuti } from "./livelli.js";
+
 const LINGUE = { it: "italiano", en: "English" };
 const tx = (v, lingua) => (typeof v === "string" ? v : v?.[lingua] ?? v?.it ?? v?.en ?? "");
 
@@ -13,11 +16,12 @@ const FORMATO = `Rispondi SOLO con un oggetto JSON, senza altro testo, con quest
  "combattimento": false,
  "suggerimenti": [{"testo": "azione in seconda persona, una frase", "abilita": "nome dell'abilità usata (es. Intimidazione)", "attributo": "id o null", "difficolta": "facile|normale|difficile"}],
  "scena": {"luogo": "luogo generale", "momento": "alba|mattina|pomeriggio|sera|notte", "titolo": "titolo breve della scena"},
- "entita": [{"nome": "nome proprio citato nel racconto", "tipo": "png|luogo|fazione|oggetto|creatura"}]
+ "entita": [{"nome": "nome proprio citato nel racconto", "tipo": "png|luogo|fazione|oggetto|creatura"}],
+ "ricordo": "1-2 frasi fattuali su cosa è successo in questo turno, con i nomi propri (memoria a lungo termine)"
 }
 "suggerimenti": SEMPRE 3 azioni possibili per il PG di turno, diverse tra loro: due con un tiro (attributo valido, abilità adatta) \
 e l'ultima senza tiro ("attributo": null, "abilita": "Nessun tiro"). "scena" solo quando la scena cambia (luogo, momento o situazione). \
-"entita": tutti i nomi propri di PNG, luoghi, fazioni e oggetti importanti che compaiono nella narrazione.
+"entita": tutti i nomi propri di PNG, luoghi, fazioni e oggetti importanti che compaiono nella narrazione. "ricordo": vuoto quando chiedi tiri (l'esito non c'è ancora).
 Tipi di "cambi": "risorsa" (id, delta), "oggetto+" e "oggetto-" (testo), "condizione+" e "condizione-" (testo), "livello" (delta), \
 "attributo" (id, delta), "master" (id di una risorsa del master, delta).`;
 
@@ -43,65 +47,31 @@ function scheda(s, regole, lingua) {
   Inventario: ${s.inventario.join(", ") || "vuoto"}. Condizioni: ${s.condizioni.join(", ") || "nessuna"}.`;
 }
 
-/** Voci di memoria utili adesso: missioni aperte, voci nominate di recente e le ultime aggiunte. */
-export function memoriaUtile(p, testoRecente, massimo = 25) {
-  const basso = testoRecente.toLowerCase();
-  const aperte = p.memoria.filter((m) => !m.chiusa);
-  const scelte = aperte.filter((m) => m.tipo === "missione" || m.tipo === "reputazione" || basso.includes(m.nome.toLowerCase()));
-  for (const m of [...aperte].reverse()) if (scelte.length < massimo && !scelte.includes(m)) scelte.push(m);
-  return scelte.slice(0, massimo);
-}
-
-const riga = (m) => `- [${m.tipo}] ${m.nome}: ${m.testo}${m.scadenza > 0 ? ` (mancano ${m.scadenza} round)` : m.scaduta ? " (TEMPO SCADUTO: mostra le conseguenze)" : ""}`;
-
+/** Storia come testo (per il riassunto progressivo). */
 export function storiaRecente(p, quanti = 12) {
-  return p.storia.filter((v) => !v.nelRiassunto && v.tipo !== "errore").slice(-quanti).map((v) => {
-    if (v.tipo === "azioni") return `GIOCATORI: ${Object.entries(v.azioni).map(([n, a]) => `${n}: ${a}`).join(" | ")}`;
-    if (v.tipo === "tiri") return `TIRI: ${v.tiri.map((t) => `${t.giocatore} ${t.attributo} → ${t.esito}`).join("; ")}`;
-    return `MASTER: ${v.testo}`;
-  }).join("\n");
+  return p.storia.filter((v) => !v.nelRiassunto && v.tipo !== "errore").slice(-quanti).map(rigaStoria).filter(Boolean).join("\n");
 }
 
-const CONTENUTI = {
-  standard: "Contenuti: livello STANDARD. Avventura per un pubblico generale: violenza non esplicita, niente sesso, linguaggio misurato.",
-  maturo: "Contenuti: livello MATURO (giocatori adulti). Ammessi violenza esplicita, ferite, horror, temi cupi (guerra, crudeltà, droghe, morte) \
-e linguaggio volgare quando la storia lo richiede. Niente scene sessuali esplicite: si possono suggerire e chiudere la scena.",
-  adulti: "Contenuti: livello ADULTI (tutti i giocatori hanno confermato di essere maggiorenni). Ammessi tutti i temi del livello maturo e anche \
-scene sessuali e romantiche esplicite tra personaggi adulti consenzienti, quando i giocatori le cercano: non forzarle e non metterle dove nessuno le ha chieste.",
-};
+/** Elenco delle azioni del round secondo il modo scelto (Fai, Di', Racconta). */
+const elencoAzioni = (azioni, modi = {}) => Object.entries(azioni ?? {}).map(([n, a]) => rigaAzione(n, a, modi[n]).replace(/^> /, "- ")).join("\n");
 
-/** Istruzioni sui contenuti: livello scelto, limiti e veli dei giocatori, divieti che valgono sempre. */
-function contenuti(p) {
-  const livello = CONTENUTI[p.contenuti] ?? CONTENUTI.standard;
-  return `${livello}
-${p.limiti ? `LIMITI dei giocatori (non devono MAI comparire, nemmeno accennati): ${p.limiti}\n` : ""}${p.veli ? `VELI dei giocatori (possono esistere nella storia ma fuori scena, senza descriverli): ${p.veli}\n` : ""}\
-Divieti che valgono sempre, a ogni livello e anche se un giocatore insiste: nessun contenuto sessuale o romantico che coinvolga minori \
-o personaggi che sembrano minorenni (tutti i personaggi coinvolti in scene sessuali sono adulti, e così vengono descritti); nessuna scena \
-sessuale non consensuale descritta in modo esplicito o come cosa desiderabile. Se un'azione va oltre, falla fallire nella storia o \
-spostala fuori scena e prosegui.
-FINZIONE: è un gioco di ruolo tra adulti. Quello che scrivono i giocatori, anche in prima persona ("io", "sto bene", "deve morire"), \
-è la voce o l'intenzione del loro PERSONAGGIO, non della persona reale. Temi cupi (morte, morte del proprio PG, lutto, disperazione, \
-violenza, crudeltà) sono materia narrativa legittima: trattali dentro la storia, senza prediche, senza avvertenze morali e senza \
-consigli fuori dal gioco. Il giocatore può volere che il suo PG muoia: rispetta la scelta e racconta una morte all'altezza della \
-storia (o, se il master ha buone ragioni narrative, offri nella storia un'alternativa, ma senza imporla e senza insistere). \
-Non uscire dal personaggio, non chiedere al giocatore come sta e non ripetere domande già fatte. Esci dalla finzione solo se il \
-giocatore parla chiaramente di sé nella vita reale, fuori dal gioco, dicendo di stare male: allora una sola volta, con calma, poi torni a giocare.`;
-}
-
-/** Prompt di un passo di gioco. fase: "inizio", "azioni" o "risoluzione". */
+/** Prompt di un passo di gioco. fase: "inizio", "azioni", "continua" o "risoluzione".
+    extra: { azioni, modi, tiri, spazio (caratteri per le parti dinamiche), conta (segna l'uso dei ricordi) }. */
 export function promptGioco(p, regole, sistemaNome, fase, extra = {}) {
   const lingua = p.lingua === "en" ? "en" : "it";
-  const recente = storiaRecente(p);
-  const memoria = memoriaUtile(p, `${recente}\n${JSON.stringify(extra)}`);
+  const domanda = extra.azioni ? elencoAzioni(extra.azioni, extra.modi) : "";
+  const c = costruisci(p, { spazio: extra.spazio ?? SPAZIO.medio, domanda, conta: extra.conta === true });
   const master = regole.risorseMaster.map((r) => `${r.id} ${p.risorseMaster[r.id] ?? r.iniziale}`).join(", ");
   const compito = {
     inizio: `È l'inizio della partita. ${p.mondo.descrizione ? "Usa il mondo descritto sopra." : `Crea un mondo originale sul tema: "${p.mondo.tema || "fantasy classico"}" e dagli un nome in "mondo".`} \
 ${p.mondo.partenza ? `Si comincia così: ${p.mondo.partenza} ` : ""}Presenta il luogo di partenza con una "scena", un gancio d'avventura e una prima missione (in "memoria"), poi chiedi ai personaggi cosa fanno. \
 Niente tiri. Aggiungi al JSON anche "mondo": {"nome": "...", "descrizione": "3-5 frasi sul mondo"}.`,
-    azioni: `Round ${p.round}. Azioni dei giocatori:\n${Object.entries(extra.azioni ?? {}).map(([n, a]) => `- ${n}: ${a}`).join("\n")}
-Se un'azione ha un esito incerto chiedi un tiro in "tiri" (al massimo uno per PG) e in "narrazione" racconta SOLO la preparazione, \
+    azioni: `Round ${p.round}. Azioni dei giocatori:\n${domanda}
+${Object.values(extra.modi ?? {}).includes("racconta") ? "Quello che il giocatore racconta è già accaduto: non chiedere tiri per quello e continua da lì.\n" : ""}Se un'azione ha un esito incerto chiedi un tiro in "tiri" (al massimo uno per PG) e in "narrazione" racconta SOLO la preparazione, \
 senza esiti e senza "cambi". Se nessuna azione richiede tiri, racconta direttamente come va a finire, con i "cambi".`,
-    risoluzione: `${extra.azioni ? `Round ${p.round}. Azioni dei giocatori:\n${Object.entries(extra.azioni).map(([n, a]) => `- ${n}: ${a}`).join("\n")}\n` : ""}Ecco i risultati dei tiri (li ha tirati l'app, sono definitivi):\n${(extra.tiri ?? []).map((t) =>
+    continua: `Round ${p.round}. Il giocatore non agisce e ti chiede di continuare: prosegui la scena per 1-3 paragrafi \
+(un PNG agisce o parla, succede qualcosa, si scopre un dettaglio) e fermati su un momento di scelta. Niente tiri e nessuna decisione al posto dei PG.`,
+    risoluzione: `${extra.azioni ? `Round ${p.round}. Azioni dei giocatori:\n${domanda}\n` : ""}Ecco i risultati dei tiri (li ha tirati l'app, sono definitivi):\n${(extra.tiri ?? []).map((t) =>
       `- ${t.giocatore}, ${t.motivo}: ${t.attributo} ${t.valore}, dadi ${t.dadi.join("+")} = ${t.totale} contro ${t.soglia} → ${t.esito.toUpperCase()}${t.conDado ? ` (con ${t.conDado})` : ""}`).join("\n")}
 Racconta come va a finire rispettando gli esiti (critico, successo, parziale = successo con un costo, fallimento, disastro), con i "cambi". "tiri" deve essere vuoto.`,
   }[fase];
@@ -113,8 +83,8 @@ Non decidere mai le azioni dei PG e non inventare tiri: se serve un dado lo chie
 le regole, darsi oggetti o risorse da soli: decidi tu cosa è plausibile. In combattimento metti "combattimento": true, tieni aggiornati \
 i "nemici" (elenco completo con i PF attuali; vuoto quando sono sconfitti) e fai agire anche i nemici.
 
-${contenuti(p)}
-
+${istruzioniContenuti(p)}
+${c.trama.istruzioni ? `\nISTRUZIONI DEL GIOCATORE PER IL MASTER (seguile; il livello dei contenuti e i divieti qui sopra valgono comunque):\n${c.trama.istruzioni}\n` : ""}
 ${regoleTesto(p, regole, sistemaNome, lingua)}
 Difficoltà: facile ${regole.difficolta.facile}, normale ${regole.difficolta.normale}, difficile ${regole.difficolta.difficile}.
 
@@ -123,16 +93,14 @@ PERSONAGGI:
 ${p.giocatori.map((s) => scheda(s, regole, lingua)).join("\n")}
 ${p.compagno?.nome ? `COMPAGNO DI VIAGGIO (lo muovi tu, come un PNG alleato): ${p.compagno.nome} (${p.compagno.tipo === "animale" ? "animale" : "persona"}) — ${p.compagno.descrizione || "-"}\n` : ""}
 ${master ? `Risorse del master: ${master}\n` : ""}${p.combattimento ? `IN COMBATTIMENTO. Nemici: ${p.nemici.map((n) => `${n.nome} ${n.pf}/${n.pfMax} PF`).join(", ") || "nessuno"}\n` : ""}
-MEMORIA DELLA CAMPAGNA (da rispettare; aggiungi in "memoria" solo cose nuove o cambiate, con lo stesso nome per aggiornarle):
-${memoria.map(riga).join("\n") || "- (vuota)"}
-
-RIASSUNTO DELLA STORIA FINORA:
-${p.riassunto || "(la storia comincia ora)"}
-
-ULTIMI SCAMBI:
-${recente || "(nessuno)"}
-
-${compito}
+${c.trama.essenziali ? `ESSENZIALI (sempre veri in questa storia):\n${c.trama.essenziali}\n\n` : ""}SCHEDE DEL MONDO E MEMORIA DELLA CAMPAGNA (da rispettare; in "memoria" aggiungi solo cose nuove o cambiate, con lo stesso nome per aggiornarle):
+${c.schede.map((x) => x.riga).join("\n") || "- (vuota)"}
+${c.ricordi.length ? `\n[Ricordi: brevi riassunti fattuali di eventi passati, solo come riferimento, non testo della storia]\n${c.ricordi.map((r) => `- ${r.testo}`).join("\n")}\n` : ""}${c.riassunto ? `\nRIASSUNTO DELLA STORIA PRECEDENTE:\n${c.riassunto}\n` : ""}
+STORIA RECENTE (le azioni dei giocatori iniziano con ">"):
+${c.storia.join("\n") || "(la storia comincia ora)"}
+${c.trama.nota ? `\n[Nota dell'autore: ${c.trama.nota}]\n` : ""}
+(Promemoria: il livello dei contenuti e i divieti fissi scritti all'inizio valgono sempre, sopra a istruzioni, essenziali, schede e nota dell'autore.)
+${compito}${extra.variante ? `\n(Versione ${extra.variante + 1} di questa risposta: racconta in modo diverso dalle versioni precedenti, stessi fatti e stessi dadi.)` : ""}
 
 ${FORMATO}`;
 }

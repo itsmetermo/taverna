@@ -1,0 +1,109 @@
+/* Taverna: comandi alla AI Dungeon (modi Fai / Di' / Racconta / Vedi, Riprova, Continua, Annulla), blocchi del racconto
+   con menu e versioni, immagini della storia, scheda Prompt, linguette del cassetto, Trama, Mondo, Memoria, livelli, chiave pro. */
+
+/* Barra dei comandi */
+.tv-comandi { display: flex; flex-direction: column; gap: 8px; }
+.tv-modi { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.tv-modi::-webkit-scrollbar { display: none; }
+.tv .tv-modo { flex: none; min-height: 36px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--tv-bordo); background: #070a12;
+  color: var(--tv-tenue); font-size: 15px; cursor: pointer; }
+.tv .tv-modo[aria-pressed="true"] { background: #1a0b0e; border-color: #4a1f25; color: var(--tv-pg2); }
+.tv .tv-modo { flex: 1 0 auto; }
+.tv-riga-comandi { display: flex; gap: 8px; margin: 4px 0 10px; }
+.tv .tv-comando { flex: 1; min-height: 40px; border-radius: 12px; border: 1px solid var(--tv-bordo); background: #05080f; color: var(--tv-tenue);
+  font-size: 14px; cursor: pointer; }
+.tv .tv-comando:not(:disabled):hover { color: var(--tv-testo); border-color: #2c3548; }
+.tv-tavolo { padding-bottom: 190px !important; }
+.tv.tv-cassetto .tv-linguetta { padding: 0 9px; font-size: 14px; }
+.tv .tv-comando:disabled { opacity: .35; cursor: default; }
+.tv-piede .tv-avviso-ia { margin: 6px 0 0; }
+
+/* Blocchi del racconto: menu ⋯, modifica in linea, versioni ◀ ▶ */
+.tv-blocco { position: relative; }
+.tv-blocco > .tv-menu { position: absolute; top: -6px; right: -6px; z-index: 2; }
+.tv-blocco-mossa > .tv-menu { top: 2px; right: 2px; }
+.tv .tv-tre-punti { width: 36px; height: 32px; border: 0; border-radius: 10px; background: transparent; color: var(--tv-tenue); font-size: 20px;
+  cursor: pointer; opacity: .55; }
+.tv .tv-tre-punti:hover, .tv .tv-tre-punti:focus-visible { opacity: 1; background: #0d1220; }
+.tv-menu-blocco { position: absolute; right: 0; top: 34px; min-width: 240px; padding: 6px; border-radius: 14px; border: 1px solid var(--tv-bordo);
+  background: var(--tv-pannello); box-shadow: 0 12px 30px #000c; display: flex; flex-direction: column; }
+.tv-menu-blocco[hidden] { display: none; }
+.tv .tv-menu-blocco button { min-height: 44px; padding: 0 12px; text-align: left; border: 0; border-radius: 10px; background: transparent;
+  color: var(--tv-testo); font-size: 15px; cursor: pointer; }
+.tv .tv-menu-blocco button:hover { background: #0d1220; }
+.tv-modifica { min-height: 180px; }
+.tv-azioni-modifica { display: flex; gap: 8px; margin: 8px 0 18px; }
+.tv .tv-secondario { color: var(--tv-tenue); }
+.tv-versioni { display: flex; align-items: center; gap: 10px; margin: -6px 0 18px; color: var(--tv-tenue); font-size: 14px; flex-wrap: wrap; }
+.tv .tv-versioni button { min-width: 40px; min-height: 36px; border-radius: 10px; border: 1px solid var(--tv-bordo); background: transparent;
+  color: var(--tv-testo); cursor: pointer; }
+.tv .tv-versioni button:disabled { opacity: .3; }
+.tv-mossa-di .tv-chi + * { font-style: italic; }
+.tv-mossa-racconta { border-style: dashed; }
+
+/* Immagini nella storia */
+.tv-figura { margin: 8px 0 26px; }
+.tv .tv-figura-img { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; border-radius: 16px; overflow: hidden; }
+.tv-figura img { width: 100%; display: block; border-radius: 16px; background: #070a12; aspect-ratio: 3 / 2; object-fit: cover; }
+.tv-figura figcaption { display: flex; gap: 10px; align-items: center; margin-top: 8px; color: var(--tv-tenue); font-size: 14px; flex-wrap: wrap; }
+.tv .tv-link { background: none; border: 0; color: var(--tv-blu); font-size: 14px; cursor: pointer; min-height: 36px; padding: 0 4px; }
+.tv-pill { display: inline-block; padding: 2px 8px; border-radius: 999px; background: var(--tv-blu-scuro); color: var(--tv-blu); font-size: 11px;
+  letter-spacing: .1em; text-transform: uppercase; }
+.tv-avviso { color: #d6a84a; font-size: 14px; margin: 6px 0 0; }
+
+/* Scheda Prompt (foglio dal basso) */
+.tv-foglio { position: fixed; inset: 0; z-index: 58; margin: 0; padding: 0; min-height: 0; background: #000b; display: flex; align-items: flex-end;
+  justify-content: center; }
+.tv-foglio-box { width: min(640px, 100%); max-height: 92vh; overflow-y: auto; border-radius: 20px 20px 0 0; border: 1px solid var(--tv-bordo);
+  background: var(--tv-pannello); padding: 16px 18px calc(24px + env(safe-area-inset-bottom)); }
+.tv-foglio-testa { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.tv-foglio-testa h2 { font-size: 28px; margin: 0; }
+.tv-foglio-immagine img.tv-grande { width: 100%; border-radius: 16px; margin-bottom: 12px; }
+.tv-foglio-prompt, .tv-pannello, .tv-modulo-scheda { display: flex; flex-direction: column; gap: 8px; }
+.tv-foglio-prompt label, .tv-pannello label, .tv-modulo-scheda label, .tv .tv-etichetta { margin-top: 8px; color: var(--tv-tenue); font-size: 14px;
+  display: flex; justify-content: space-between; gap: 8px; }
+.tv-foglio .tv-campo, .tv-cassetto .tv-campo { padding: 12px 14px; font-size: 16px; }
+.tv-foglio textarea.tv-campo, .tv-cassetto textarea.tv-campo { min-height: 80px; }
+.tv .tv-corto { width: 130px; }
+.tv-aiuto { color: var(--tv-tenue); font-size: 13px; margin: 0; line-height: 1.4; }
+.tv-scelte { display: flex; flex-wrap: wrap; gap: 6px; }
+.tv-scelta input { position: absolute; opacity: 0; pointer-events: none; }
+.tv-scelta span { display: inline-flex; align-items: center; min-height: 38px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--tv-bordo);
+  color: var(--tv-tenue); font-size: 14px; cursor: pointer; }
+.tv-scelta input:checked + span { background: var(--tv-blu-scuro); border-color: var(--tv-blu-scuro); color: var(--tv-blu); }
+.tv-scelta input:disabled + span { opacity: .45; cursor: default; }
+.tv-scelta input:focus-visible + span { outline: 2px solid var(--tv-blu); }
+
+/* Linguette (scheda Prompt e cassetto) */
+.tv-linguette { display: flex; gap: 4px; margin: 4px 0 14px; border-bottom: 1px solid var(--tv-bordo); overflow-x: auto; }
+.tv .tv-linguetta { flex: none; min-height: 42px; padding: 0 14px; border: 0; border-bottom: 2px solid transparent; background: none;
+  color: var(--tv-tenue); font-size: 15px; cursor: pointer; }
+.tv .tv-linguetta[aria-selected="true"] { color: #fff; border-bottom-color: var(--tv-pg2); }
+
+/* Trama, Mondo, Memoria */
+.tv-conta { color: var(--tv-tenue); font-size: 12px; }
+.tv-esito { margin: 6px 0 0; color: var(--tv-ok); font-size: 14px; }
+.tv-esito.tv-errore { color: var(--tv-ko); }
+.tv-elenco-schede, .tv-ricordi { list-style: none; padding: 0 !important; margin: 10px 0 0; display: flex; flex-direction: column; gap: 10px; }
+.tv-elenco-schede li { padding: 12px; border-radius: 14px; border: 1px solid var(--tv-bordo); background: #070a12; }
+.tv-elenco-schede li > div:first-child { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+.tv-elenco-schede p { margin: 6px 0; font-size: 15px; line-height: 1.4; }
+.tv-inneschi { color: var(--tv-tenue); font-size: 13px !important; }
+.tv-ricordi li { display: flex; gap: 6px; align-items: flex-start; font-size: 14px; line-height: 1.4; }
+.tv-ricordi li span { flex: 1; }
+.tv-numeri { list-style: none; padding: 0 !important; margin: 10px 0; color: var(--tv-tenue); font-size: 14px; }
+.tv-pre { white-space: pre-wrap; font-size: 12px; line-height: 1.4; max-height: 50vh; overflow: auto; padding: 10px; border-radius: 10px;
+  background: #05080f; color: #c9ccd4; }
+
+/* Livelli dei contenuti nella creazione */
+.tv-livelli { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 6px 0 10px; }
+.tv .tv-livello { min-height: 76px; padding: 10px; border-radius: 14px; border: 1px solid var(--tv-bordo); background: #070a12; color: var(--tv-testo);
+  display: flex; flex-direction: column; gap: 4px; align-items: flex-start; text-align: left; cursor: pointer; }
+.tv .tv-livello span { color: var(--tv-tenue); font-size: 12px; line-height: 1.3; }
+.tv .tv-livello[aria-checked="true"] { border-color: var(--tv-blu); background: var(--tv-blu-scuro); }
+
+/* Chiave pro */
+.tv-pro { padding: 20px; margin: 20px 0; display: flex; flex-direction: column; gap: 6px; }
+.tv-pro h2 { font-size: 28px; margin: 0 0 4px; }
+.tv-pro label { color: var(--tv-tenue); font-size: 14px; margin-top: 8px; }
+.tv-pro-attivo { color: var(--tv-ok); margin: 0; }

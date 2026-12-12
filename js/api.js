@@ -3,6 +3,9 @@
 import * as db from "./locale/db.js";
 import { ROTTE as ROTTE_TAVERNA } from "./locale/taverna.js";
 import { ROTTE as ROTTE_LIBRERIA } from "./locale/taverna-libreria.js";
+import { ROTTE as ROTTE_TURNI } from "./locale/taverna-turni.js";
+import { ROTTE as ROTTE_TRAMA } from "./locale/taverna-trama.js";
+import { ROTTE as ROTTE_IMMAGINI } from "./locale/taverna-immagini.js";
 
 async function impostazioni() {
   const out = {};
@@ -21,6 +24,9 @@ const ROTTE = [
   ["GET", /^\/api\/campagne\/attiva$/, () => ({ sistema: "generico" })],
   ...ROTTE_TAVERNA,
   ...ROTTE_LIBRERIA,
+  ...ROTTE_TURNI,
+  ...ROTTE_TRAMA,
+  ...ROTTE_IMMAGINI,
 ];
 
 async function chiama(metodo, url, corpo) {

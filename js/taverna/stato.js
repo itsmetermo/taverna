@@ -40,6 +40,7 @@ export function leggiRisposta(grezza) {
     entita: Array.isArray(d.entita) ? d.entita.filter((e) => testo(e?.nome, 60)).slice(0, 30)
       .map((e) => ({ nome: testo(e.nome, 60), tipo: TIPI_ENTITA.includes(e.tipo) ? e.tipo : "png" })) : [],
     mondo: d.mondo && typeof d.mondo === "object" ? { nome: testo(d.mondo.nome, 80), descrizione: testo(d.mondo.descrizione, 1500) } : null,
+    ricordo: testo(d.ricordo, 300),
   };
 }
 

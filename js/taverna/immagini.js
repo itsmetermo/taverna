@@ -2,6 +2,7 @@
    Nell'app: Pollinations (senza chiave). Nella pagina pubblicata su claude.ai (immagini esterne bloccate):
    illustrazioni disegnate da Claude in SVG (disegno.js). Finché l'immagine non arriva si vede un paesaggio di ripiego. */
 import * as disegno from "./disegno.js";
+import * as db from "../locale/db.js";
 
 const BASE = "https://image.pollinations.ai/prompt/";
 const PAUSA_MS = 1500; // le immagini si chiedono una alla volta: il servizio gratuito limita le richieste
@@ -12,6 +13,10 @@ const pronte = new Set(); // indirizzi già arrivati: si mostrano subito, senza 
 let occupato = false;
 let falliti = 0;
 let bloccato = false; // la rete non arriva al servizio (tre errori di fila): da qui in poi solo illustrazioni SVG
+let sicuroDiBase = true; // filtro del servizio acceso, tranne nelle pagine di una partita per adulti
+
+/** La pagina di una partita dice se le immagini passano dal filtro (Bambini e Ragazzi sì, Adulti no). */
+export const impostaSicuro = (si) => { sicuroDiBase = Boolean(si); };
 
 /** Numero stabile da un testo: stessa descrizione → stessa immagine (e stessi colori di ripiego). */
 export function seme(testo) {
@@ -21,11 +26,15 @@ export function seme(testo) {
 }
 
 /** Sempre in alta definizione e sempre della stessa misura per lo stesso soggetto:
-    così miniature, schede e ritratti grandi usano la stessa immagine (scaricata una volta sola). */
-export function indirizzo(descrizione, { variante = 0 } = {}) {
-  const testo = String(descrizione).slice(0, 600);
-  const [larghezza, altezza] = /portrait/i.test(testo) ? [1024, 1024] : [1024, 1152];
-  return `${BASE}${encodeURIComponent(testo)}?width=${larghezza}&height=${altezza}&seed=${seme(testo) + variante}&nologo=true&enhance=true&model=flux`;
+    così miniature, schede e ritratti grandi usano la stessa immagine (scaricata una volta sola).
+    Fedeltà: i prompt lunghi (scritti dal master o a mano) non si fanno riscrivere dal servizio (enhance spento);
+    quelli corti sì. sicuro=true attiva il filtro del servizio (livelli Bambini e Ragazzi). */
+export function indirizzo(descrizione, { variante = 0, seme: semeFisso, larghezza, altezza, sicuro = sicuroDiBase, migliora } = {}) {
+  const testo = String(descrizione).slice(0, 1400);
+  const [l, a] = larghezza && altezza ? [larghezza, altezza] : /portrait/i.test(testo) ? [1024, 1024] : [1024, 1152];
+  const s = Number.isInteger(semeFisso) ? semeFisso : seme(testo) + variante;
+  const enhance = migliora ?? testo.length < 120;
+  return `${BASE}${encodeURIComponent(testo)}?width=${l}&height=${a}&seed=${s}&nologo=true&enhance=${enhance}&model=flux${sicuro ? "&safe=true" : ""}`;
 }
 
 /** Illustrazione di ripiego: cielo sfumato, montagne e iniziali, colori presi dal testo. */
@@ -76,7 +85,21 @@ export function immagine(descrizione, { classe = "", alt = "", iniziali = "", ge
   img.alt = alt;
   img.decoding = "async";
   img.src = ripiego(descrizione, { iniziali });
-  if (descrizione && disegno.disponibile()) {
+  if (opzioni.file) {
+    // Immagine del servizio pro, salvata sul dispositivo. Se non c'è più (backup ripristinato), si rifà col servizio gratuito.
+    db.leggi("file", opzioni.file).catch(() => null).then((b) => {
+      if (b instanceof Blob) {
+        const url = URL.createObjectURL(b);
+        img.addEventListener("load", () => URL.revokeObjectURL(url), { once: true });
+        img.src = url;
+        img.classList.add("tv-img-pronta");
+      } else if (descrizione && !bloccato) {
+        const { file, ...resto } = opzioni;
+        coda.push({ img, src: indirizzo(descrizione, resto), tentativi: 0 });
+        prossima();
+      }
+    });
+  } else if (descrizione && disegno.disponibile()) {
     // Pagina su claude.ai: disegno di Claude (genera: false = solo se già disegnato prima, per non spendere chiamate).
     disegno.illustrazione(seme(descrizione), descrizione, { larghezza: opzioni.larghezza ?? 400, altezza: opzioni.altezza ?? 400, genera })
       .then((uri) => { if (uri) { img.src = uri; img.classList.add("tv-img-pronta"); } });

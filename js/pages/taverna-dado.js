@@ -1,56 +1,54 @@
-/* Taverna: il dado da trascinare. Il giocatore lo lancia col dito; il risultato lo decide l'app (lancia()),
-   il dado rotola e si ferma sul numero vero. */
+/* Taverna: il dado da trascinare. Il giocatore lo lancia col dito; il risultato lo decide l'app (lancia()).
+   I dadi sono solidi 3D veri: girano mentre volano, rimbalzano sui bordi con un tocco di suono e si posano sul numero vero.
+   Critico e disastro hanno un effetto loro. */
 import { el } from "../dom.js";
 import { t } from "../i18n.js";
+import { creaDado, rotola, suono, COLORI } from "./taverna-dado3d.js";
 
-const NS = "http://www.w3.org/2000/svg";
-const svg = (tag, attrs) => {
-  const e = document.createElementNS(NS, tag);
-  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
-  return e;
-};
-
-/** Forma del dado: d20 esagono con facce, d12 pentagono, d10 aquilone, d6 e Fate quadrati. */
-function forma(tipo, colore) {
-  const g = svg("g", {});
-  const tinta = { fill: colore, stroke: "#ffffff30", "stroke-width": "1.5" };
-  if (tipo === 20) {
-    g.append(svg("polygon", { points: "50,4 90,27 90,73 50,96 10,73 10,27", ...tinta }),
-      svg("polygon", { points: "50,22 76,66 24,66", fill: "#ffffff0d", stroke: "#ffffff30", "stroke-width": "1.2" }),
-      svg("path", { d: "M50 4 L50 22 M90 27 L76 66 M10 27 L24 66 M50 96 L24 66 M50 96 L76 66 M10 73 L24 66 M90 73 L76 66 M10 27 L50 22 L90 27", stroke: "#ffffff25", fill: "none" }));
-  } else if (tipo === 12) {
-    g.append(svg("polygon", { points: "50,5 93,36 77,90 23,90 7,36", ...tinta }), svg("polygon", { points: "50,24 72,40 64,68 36,68 28,40", fill: "#ffffff0d", stroke: "#ffffff25" }));
-  } else if (tipo === 10 || tipo === 100) {
-    g.append(svg("polygon", { points: "50,4 94,46 50,96 6,46", ...tinta }), svg("path", { d: "M6 46 L50 60 L94 46 M50 60 L50 96", stroke: "#ffffff25", fill: "none" }));
-  } else {
-    g.append(svg("rect", { x: "10", y: "10", width: "80", height: "80", rx: "16", ...tinta }));
-  }
-  return g;
-}
-
-function dado(tipo, valore, colore = "#14161d") {
-  const s = svg("svg", { viewBox: "0 0 100 100", class: "tv-dado", "aria-hidden": "true" });
-  const scritta = svg("text", { x: "50", y: tipo === 20 ? "56" : tipo === 10 || tipo === 100 ? "52" : "62", "text-anchor": "middle",
-    "font-size": tipo === "F" ? "44" : String(valore).length > 2 ? "22" : "28" });
-  scritta.textContent = tipo === "F" ? ({ 1: "+", 0: "", "-1": "−" }[valore] ?? "") : String(valore);
-  s.append(forma(tipo, colore), scritta);
-  return s;
-}
-
-/** Quali dadi mostrare per la meccanica del sistema; con il risultato, i loro valori veri. */
-function dadiPer(meccanica, quanti, valori) {
-  const v = (i, max) => valori?.[i] ?? Math.ceil(Math.random() * max);
+/** Dadi da mostrare per la meccanica (tipo e colori). */
+function dadiPer(meccanica, quanti) {
   switch (meccanica) {
-    case "dualita": return [dado(12, v(0, 12), "#5a4510"), dado(12, v(1, 12), "#2a1846"), ...(valori?.[2] !== undefined ? [dado(6, Math.abs(valori[2]))] : [])];
-    case "d10_critico": return (valori ?? [v(0, 10)]).map((x) => dado(10, x));
-    case "percentuale": return [dado(100, valori ? valori[0] : v(0, 100))];
-    case "fate": return Array.from({ length: 4 }, (_, i) => dado("F", valori ? valori[i] : Math.floor(Math.random() * 3) - 1));
-    case "pool_d6": return Array.from({ length: valori?.length ?? Math.max(1, quanti) }, (_, i) => dado(6, v(i, 6)));
-    default: return Array.from({ length: valori?.length ?? quanti }, (_, i) => dado(20, v(i, 20)));
+    case "dualita": return [{ tipo: 12, colori: COLORI.speranza }, { tipo: 12, colori: COLORI.paura }];
+    case "d10_critico": return [{ tipo: 10, colori: COLORI.rubino }];
+    case "percentuale": return [{ tipo: 100, colori: COLORI.osso }, { tipo: 10, colori: COLORI.osso }];
+    case "fate": return Array.from({ length: 4 }, () => ({ tipo: "F", colori: COLORI.osso }));
+    case "pool_d6": return Array.from({ length: Math.max(1, quanti) }, () => ({ tipo: 6, colori: COLORI.osso }));
+    default: return Array.from({ length: quanti }, () => ({ tipo: 20, colori: COLORI.base }));
   }
+}
+
+/** Valori da mostrare sulle facce per il risultato vero dell'app. */
+function valoriPer(meccanica, r) {
+  if (meccanica === "percentuale") {
+    const n = r.totale % 100;
+    return [`${Math.floor(n / 10)}0`, String(n % 10)];
+  }
+  if (meccanica === "d10_critico") return r.dadi.map((x) => String(x % 10));
+  if (meccanica === "fate") return r.dadi.map((x) => ({ 1: "+", 0: "", "-1": "−" }[x] ?? ""));
+  if (meccanica === "dualita") return r.dadi.map((x) => String(Math.abs(x)));
+  return r.dadi.map(String);
+}
+
+/** Tipi dei dadi per il risultato (il d10 esplode, la Dualità può aggiungere un d6). */
+function tipiPerRisultato(meccanica, r, base) {
+  if (meccanica === "d10_critico") return r.dadi.map(() => ({ tipo: 10, colori: COLORI.rubino }));
+  if (meccanica === "dualita" && r.dadi.length > 2) return [...base, { tipo: 6, colori: COLORI.osso }];
+  if (meccanica !== "percentuale" && r.dadi.length !== base.length) return r.dadi.map(() => base[0]);
+  return base;
 }
 
 const classeEsito = (e) => (e === "critico" || e === "successo" ? "ok" : e === "parziale" ? "mezzo" : "ko");
+
+/** Scintille del critico: piccoli punti che partono dal centro in direzioni a caso. */
+function scintille(pista) {
+  for (let i = 0; i < 18; i++) {
+    const a = (i / 18) * Math.PI * 2 + Math.random() * 0.3;
+    const d = 90 + Math.random() * 90;
+    const s = el("span", { class: "tv-scintilla", style: `--dx:${Math.cos(a) * d}px;--dy:${Math.sin(a) * d}px;--ritardo:${Math.random() * 120}ms` });
+    pista.append(s);
+    setTimeout(() => s.remove(), 1400);
+  }
+}
 
 /** Mostra il dado e aspetta il lancio. info: { titolo, valore, soglia, meccanica, livello, vantaggio }.
     lancia(): promessa con il risultato deciso dall'app. Si risolve con il risultato quando il dado si è fermato. */
@@ -58,8 +56,11 @@ export function lancioDado(info, lancia) {
   return new Promise((risolvi, rifiuta) => {
     const pista = el("div", { class: "tv-pista" }, el("div", { class: "tv-alone" }));
     const quanti = info.meccanica === "pool_d6" ? Math.max(1, info.valore + (info.vantaggio || 0)) : info.vantaggio ? 2 : 1;
-    const gruppo = el("div", { class: `tv-dadi${quanti > 2 || info.meccanica === "fate" || info.meccanica === "dualita" ? " molti" : ""}`,
-      role: "button", tabindex: "0", "aria-label": t("taverna.dado.lancia") }, dadiPer(info.meccanica, quanti));
+    const tipi = dadiPer(info.meccanica, quanti);
+    const lato = tipi.length > 3 ? 64 : tipi.length > 1 ? 92 : 132;
+    let dadi = tipi.map((x) => creaDado(x.tipo, { lato, colori: x.colori }));
+    const gruppo = el("div", { class: `tv-dadi${tipi.length > 1 ? " molti" : ""}`, role: "button", tabindex: "0", "aria-label": t("taverna.dado.lancia") },
+      ...dadi.map((d) => d.nodo));
     pista.append(gruppo);
     const segno = info.valore >= 0 && ["d20", "d20_sotto", "dualita", "fate"].includes(info.meccanica) ? "+" : "";
     const sopra = info.meccanica === "pool_d6" ? `${quanti} d6 · ${t(`taverna.posizione.${info.soglia}`)}`
@@ -97,33 +98,49 @@ export function lancioDado(info, lancia) {
       if (lanciato) return;
       lanciato = true;
       risultato.replaceChildren();
-      box.classList.add("tv-rotola");
-      const limiteX = pista.clientWidth / 2 - 60;
-      const limiteY = pista.clientHeight / 2 - 60;
+      box.classList.add("tv-rotola", "tv-lanciato");
+      // Il gruppo parte al 55% dell'altezza della pista: i bordi sopra e sotto non sono simmetrici.
+      const limiteX = Math.max(0, pista.clientWidth / 2 - gruppo.offsetWidth / 2);
+      const sopra = -Math.max(0, pista.clientHeight * 0.55 - gruppo.offsetHeight / 2);
+      const sotto = Math.max(0, pista.clientHeight * 0.45 - gruppo.offsetHeight / 2);
       let { x, y } = pos;
-      let vx_ = vx || (Math.random() - .5) * 40, vy_ = vy || -30 - Math.random() * 20;
-      const cambia = setInterval(() => gruppo.replaceChildren(...dadiPer(info.meccanica, quanti)), 90);
+      let vx_ = vx || (Math.random() - 0.5) * 40;
+      let vy_ = vy || -30 - Math.random() * 20;
+      let giro = rotola(dadi, { energia: Math.min(2, Math.hypot(vx_, vy_) / 25) });
       let fermo = false;
       const passo = () => {
-        x += vx_; y += vy_; vx_ *= .93; vy_ *= .93;
-        if (Math.abs(x) > limiteX) { x = Math.sign(x) * limiteX; vx_ = -vx_; }
-        if (Math.abs(y) > limiteY) { y = Math.sign(y) * limiteY; vy_ = -vy_; }
+        x += vx_; y += vy_; vx_ *= 0.93; vy_ *= 0.93;
+        if (Math.abs(x) > limiteX) { x = Math.sign(x) * limiteX; vx_ = -vx_ * 0.8; suono("tocco", Math.abs(vx_) / 20); }
+        if (y < sopra || y > sotto) { y = y < sopra ? sopra : sotto; vy_ = -vy_ * 0.8; suono("tocco", Math.abs(vy_) / 20); }
         sposta(x, y);
-        if (!fermo) requestAnimationFrame(passo);
+        if (!fermo && Math.hypot(vx_, vy_) > 0.15) requestAnimationFrame(passo);
       };
       requestAnimationFrame(passo);
       try {
-        const [r] = await Promise.all([lancia(), new Promise((ok) => setTimeout(ok, 1100))]);
-        clearInterval(cambia);
+        const [r] = await Promise.all([lancia(), new Promise((ok) => setTimeout(ok, 900))]);
+        const tipiFinali = tipiPerRisultato(info.meccanica, r, tipi);
+        if (tipiFinali.length !== dadi.length) {
+          // Il d10 è esploso (o c'è un dado in più): compaiono gli altri dadi, già in volo.
+          giro.ferma();
+          dadi = tipiFinali.map((x) => creaDado(x.tipo, { lato: tipiFinali.length > 3 ? 64 : 92, colori: x.colori }));
+          gruppo.classList.add("molti");
+          gruppo.replaceChildren(...dadi.map((d) => d.nodo));
+          giro = rotola(dadi, { energia: 1 });
+        }
+        await giro.posa(valoriPer(info.meccanica, r));
         fermo = true;
         box.classList.remove("tv-rotola");
-        gruppo.replaceChildren(...dadiPer(info.meccanica, quanti, info.meccanica === "percentuale" ? [r.totale] : r.dadi));
+        // Il dado torna al centro piano piano, così il risultato sotto si legge.
+        gruppo.style.transition = "transform .45s cubic-bezier(.2, .8, .2, 1)";
+        sposta(0, 0);
+        box.classList.add(`tv-esito-${r.esito}`);
+        if (r.esito === "critico") scintille(pista);
         risultato.replaceChildren(el("strong", { class: classeEsito(r.esito) }, t(`taverna.esito.${r.esito}`)),
           el("span", { class: "tv-suggerimento-dado" }, `${t("taverna.dado.totale")} ${r.totale}`));
-        setTimeout(() => { chiudi(); risolvi(r); }, 1600);
+        setTimeout(() => { chiudi(); risolvi(r); }, 1700);
       } catch (e) {
-        clearInterval(cambia);
         fermo = true;
+        giro.ferma();
         chiudi();
         rifiuta(e);
       }
@@ -132,13 +149,13 @@ export function lancioDado(info, lancia) {
     gruppo.addEventListener("pointerdown", (e) => {
       if (lanciato) return;
       gruppo.setPointerCapture(e.pointerId);
-      inizio = { x: e.clientX, y: e.clientY, t: performance.now(), ux: e.clientX, uy: e.clientY, ut: performance.now() };
+      inizio = { x: e.clientX - pos.x, y: e.clientY - pos.y, ux: e.clientX, uy: e.clientY, ut: performance.now() };
     });
     gruppo.addEventListener("pointermove", (e) => {
       if (!inizio || lanciato) return;
       sposta(e.clientX - inizio.x, e.clientY - inizio.y);
-      inizio.vx = (e.clientX - inizio.ux) / Math.max(1, performance.now() - inizio.ut) * 16;
-      inizio.vy = (e.clientY - inizio.uy) / Math.max(1, performance.now() - inizio.ut) * 16;
+      inizio.vx = ((e.clientX - inizio.ux) / Math.max(1, performance.now() - inizio.ut)) * 16;
+      inizio.vy = ((e.clientY - inizio.uy) / Math.max(1, performance.now() - inizio.ut)) * 16;
       Object.assign(inizio, { ux: e.clientX, uy: e.clientY, ut: performance.now() });
     });
     gruppo.addEventListener("pointerup", () => {
@@ -147,12 +164,13 @@ export function lancioDado(info, lancia) {
       const fermoDaTroppo = performance.now() - inizio.ut > 80;
       const { vx = 0, vy = 0 } = fermoDaTroppo ? {} : inizio;
       inizio = null;
+      suono("tocco", 0.6); // sblocca l'audio su iPhone: serve un gesto
       tira(vx * 1.4, vy * 1.4);
     });
     // iOS può annullare il tocco (gesto dal bordo, notifica): il dado torna al centro e si può riprovare.
     const annullaTocco = () => { if (inizio && !lanciato) { inizio = null; sposta(0, 0); } };
     gruppo.addEventListener("pointercancel", annullaTocco);
     gruppo.addEventListener("lostpointercapture", () => { if (inizio && !lanciato) annullaTocco(); });
-    gruppo.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tira(); } });
+    gruppo.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); suono("tocco", 0.6); tira(); } });
   });
 }

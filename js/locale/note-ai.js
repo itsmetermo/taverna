@@ -60,6 +60,14 @@ async function chatClaudePagina(sample, prompt) {
   }
 }
 
+/** Chi risponde alle chiamate AI: "cervello", "gemini", "api" (altro servizio con chiave), "pagina" (Claude su claude.ai) o "nessuno".
+    Serve alla Taverna per decidere quanto contesto mandare. */
+export async function motoreAttivo() {
+  if (await cervello.usa("llm")) return "cervello";
+  if (!(await impostazione("ai_chiave", ""))) return (await claudeDellaPagina()) ? "pagina" : "nessuno";
+  return gemini.eGemini(await impostazione("ai_url", URL_PREDEFINITO)) ? "gemini" : "api";
+}
+
 /** true se le note AI si possono fare: chiave del cloud, Cervello pronto o Claude della pagina. */
 export async function pronta() {
   return Boolean((await impostazione("ai_chiave", "")) || (await cervello.usa("llm")) || (await claudeDellaPagina()));

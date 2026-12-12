@@ -10,7 +10,7 @@ const testo = (v, max) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 const PULISCI = {
   personaggi: (d) => ({
     nome: testo(d.nome, 40), genere: ["uomo", "donna", "altro"].includes(d.genere) ? d.genere : "",
-    aspetto: testo(d.aspetto, 400), storia: testo(d.storia, 1500), ritratto: testo(d.ritratto, 500),
+    aspetto: testo(d.aspetto, 400), storia: testo(d.storia, 1500), ritratto: testo(d.ritratto, 1400),
     classe: d.classe && typeof d.classe === "object" ? { nome: testo(d.classe.nome, 60), descrizione: testo(d.classe.descrizione, 400) } : null,
     compagno: ["persona", "animale"].includes(d.compagno?.tipo) && testo(d.compagno.nome, 40)
       ? { tipo: d.compagno.tipo, nome: testo(d.compagno.nome, 40), descrizione: testo(d.compagno.descrizione, 300) } : null,
