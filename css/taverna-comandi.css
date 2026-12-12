@@ -107,3 +107,7 @@
 .tv-pro h2 { font-size: 28px; margin: 0 0 4px; }
 .tv-pro label { color: var(--tv-tenue); font-size: 14px; margin-top: 8px; }
 .tv-pro-attivo { color: var(--tv-ok); margin: 0; }
+/* Immagine in arrivo dal servizio gratuito (può volerci fino a un minuto): il paesaggio di ripiego respira. */
+.tv-img.tv-img-attesa { animation: tv-img-respira 2.4s ease-in-out infinite; }
+@keyframes tv-img-respira { 50% { opacity: .55; } }
+@media (prefers-reduced-motion: reduce) { .tv-img.tv-img-attesa { animation: none; } }

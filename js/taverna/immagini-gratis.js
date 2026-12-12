@@ -45,6 +45,7 @@ export function impronta(testo) {
 
 /** Mostra un'immagine scaricata (Blob) in un <img>. */
 export function mostra(img, blob) {
+  img.classList.remove("tv-img-attesa");
   const url = URL.createObjectURL(blob);
   img.addEventListener("load", () => URL.revokeObjectURL(url), { once: true });
   img.addEventListener("error", () => URL.revokeObjectURL(url), { once: true });
@@ -90,6 +91,7 @@ export function chiedi(img, src, chiave, priorita = 1) {
     mostra(img, pronta);
     return;
   }
+  img.classList.add("tv-img-attesa"); // il paesaggio di ripiego "respira" finché l'immagine non arriva
   const gia = perChiave.get(chiave);
   if (gia) {
     gia.imgs.set(img, Date.now());
@@ -154,6 +156,7 @@ function rimetti(voce, secondi, conto) {
   voce[conto] += 1;
   if (voce[conto] > (conto === "attese" ? MAX_ATTESE : MAX_ERRORI)) {
     perChiave.delete(voce.chiave);
+    for (const img of voce.imgs.keys()) img.classList.remove("tv-img-attesa");
     console.warn(`Taverna: immagine lasciata perdere dopo ${voce[conto]} tentativi`, voce.src.slice(0, 120));
     return;
   }
