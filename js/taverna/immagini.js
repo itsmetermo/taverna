@@ -3,9 +3,10 @@
    illustrazioni disegnate da Claude in SVG (disegno.js). Finché l'immagine non arriva si vede un paesaggio di ripiego. */
 import * as disegno from "./disegno.js";
 import * as db from "../locale/db.js";
+import * as pro from "./immagini-pro.js";
 
 const BASE = "https://image.pollinations.ai/prompt/";
-const PAUSA_MS = 1500; // le immagini si chiedono una alla volta: il servizio gratuito limita le richieste
+const PAUSA_MS = 46000; // il servizio gratuito senza account dà 1 immagine ogni 45 secondi: una alla volta, con pausa
 const RIPROVA_MS = 16000;
 const ATTESA_MAX_MS = 25000;
 const coda = [];
@@ -34,7 +35,7 @@ export function indirizzo(descrizione, { variante = 0, seme: semeFisso, larghezz
   const [l, a] = larghezza && altezza ? [larghezza, altezza] : /portrait/i.test(testo) ? [1024, 1024] : [1024, 1152];
   const s = Number.isInteger(semeFisso) ? semeFisso : seme(testo) + variante;
   const enhance = migliora ?? testo.length < 120;
-  return `${BASE}${encodeURIComponent(testo)}?width=${l}&height=${a}&seed=${s}&nologo=true&enhance=${enhance}&model=flux${sicuro ? "&safe=true" : ""}`;
+  return `${BASE}${encodeURIComponent(testo)}?width=${l}&height=${a}&seed=${s}&nologo=true&enhance=${enhance}&model=flux${sicuro ? "&safe=true" : ""}&v=2`; // v=2: indirizzi nuovi, così non torna il cartello "Free limit" rimasto in cache
 }
 
 /** Illustrazione di ripiego: cielo sfumato, montagne e iniziali, colori presi dal testo. */
@@ -63,7 +64,9 @@ function prossima() {
   const { img, src, tentativi } = voce;
   if (pronte.has(src)) { img.src = src; occupato = false; prossima(); return; }
   let finito = false;
-  const fine = () => { if (finito) return; finito = true; clearTimeout(limite); occupato = false; setTimeout(prossima, PAUSA_MS); };
+  // Pausa solo dopo una richiesta vera al servizio (le immagini già in cache del browser arrivano subito).
+  const inizio = Date.now();
+  const fine = () => { if (finito) return; finito = true; clearTimeout(limite); occupato = false; setTimeout(prossima, Date.now() - inizio < 300 ? 0 : PAUSA_MS); };
   const vera = new Image();
   const limite = setTimeout(() => { vera.src = ""; vera.onerror?.(); }, ATTESA_MAX_MS);
   vera.onload = () => { pronte.add(src); falliti = 0; img.src = src; img.classList.add("tv-img-pronta"); fine(); };
@@ -103,12 +106,58 @@ export function immagine(descrizione, { classe = "", alt = "", iniziali = "", ge
     // Pagina su claude.ai: disegno di Claude (genera: false = solo se già disegnato prima, per non spendere chiamate).
     disegno.illustrazione(seme(descrizione), descrizione, { larghezza: opzioni.larghezza ?? 400, altezza: opzioni.altezza ?? 400, genera })
       .then((uri) => { if (uri) { img.src = uri; img.classList.add("tv-img-pronta"); } });
-  } else if (descrizione && !bloccato) {
-    const src = indirizzo(descrizione, opzioni);
-    if (pronte.has(src)) img.src = src;
-    else { coda.push({ img, src, tentativi: 0 }); setTimeout(prossima, 0); }
+  } else if (descrizione) {
+    conChiave(img, descrizione, opzioni).then((fatto) => { if (!fatto) gratuita(img, descrizione, opzioni); });
   }
   return img;
+}
+
+function gratuita(img, descrizione, opzioni) {
+  if (bloccato) return;
+  const src = indirizzo(descrizione, opzioni);
+  if (pronte.has(src)) img.src = src;
+  else { coda.push({ img, src, tentativi: 0 }); setTimeout(prossima, 0); }
+}
+
+function mostra(img, blob) {
+  const url = URL.createObjectURL(blob);
+  img.addEventListener("load", () => URL.revokeObjectURL(url), { once: true });
+  img.src = url;
+  img.classList.add("tv-img-pronta");
+}
+
+// Copertine e ritratti con la chiave del giocatore: una sola immagine per soggetto (miniatura e scheda grande
+// usano la stessa), salvata sul dispositivo così si paga una volta. Una richiesta alla volta.
+const inCorso = new Map();
+let codaPro = Promise.resolve();
+let chiaveGuasta = false; // la chiave ha già fallito (es. fatturazione non attiva): per questa sessione solo gratuito
+
+async function conChiave(img, descrizione, { sicuro = sicuroDiBase, larghezza, altezza } = {}) {
+  let attiva = false;
+  try { attiva = await pro.ancheBase(); } catch (e) { console.warn("Impostazioni delle immagini pro non leggibili", e); }
+  if (!attiva || chiaveGuasta) return false;
+  const chiave = `base-${seme(`${descrizione}|${sicuro ? 1 : 0}`)}`;
+  const salvata = await db.leggi("file", chiave).catch(() => null);
+  if (salvata instanceof Blob) { mostra(img, salvata); return true; }
+  if (!inCorso.has(chiave)) {
+    const lavoro = codaPro.then(async () => {
+      const { blob } = await pro.genera({ prompt: `${descrizione}, no text, no watermark`, larghezza: larghezza ?? 1024, altezza: altezza ?? 1152, sicuro });
+      await db.scriviGrezzo("file", blob, chiave);
+      return blob;
+    });
+    codaPro = lavoro.catch(() => {});
+    inCorso.set(chiave, lavoro);
+    // L'errore lo gestisce chi aspetta il lavoro (qui sotto): questa catena serve solo a togliere la voce.
+    lavoro.then(() => inCorso.delete(chiave), () => inCorso.delete(chiave));
+  }
+  try {
+    mostra(img, await inCorso.get(chiave));
+    return true;
+  } catch (e) {
+    chiaveGuasta = true;
+    console.warn("Immagine con la chiave non riuscita, uso il servizio gratuito:", e.message);
+    return false;
+  }
 }
 
 /** Descrizione per il ritratto di un personaggio, nello stile del mondo. */

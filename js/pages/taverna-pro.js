@@ -1,6 +1,6 @@
 /* Taverna: chiave del proprio servizio di immagini a pagamento (facoltativo).
    Si incolla una chiave qualsiasi: Google (Gemini), OpenAI (ChatGPT) o Pollinations; il servizio si riconosce da solo.
-   Serve per le immagini delle scene in campagna; ritratti e mondi restano sul servizio gratuito. */
+   Serve per le immagini delle scene; se l'interruttore è acceso anche per copertine e ritratti (una volta sola, poi salvate). */
 import { api } from "../api.js";
 import { el } from "../dom.js";
 import { t } from "../i18n.js";
@@ -46,6 +46,11 @@ export function riquadroPro() {
           await api.put("/api/taverna-pro", { tetto: Math.max(0, Math.min(1000, Math.trunc(Number(tetto.value) || 0))) });
           await disegna(t("taverna.pro.tetto_salvato"));
         }) }, t("taverna.trama.salva")),
+        el("label", { class: "tv-spunta" }, el("input", { type: "checkbox", id: "tv-pro-base", checked: s.base !== false,
+          onchange: (e) => azione(async () => {
+            await api.put("/api/taverna-pro", { base: e.target.checked });
+            esito.textContent = t("taverna.pro.base_salvato");
+          }) }), ` ${t("taverna.pro.base")}`),
         el("p", { class: "tv-sotto" }, t("taverna.pro.conto", { n: s.immagini, tetto: s.tetto,
           costo: (s.immagini * (COSTO[s.servizio] ?? 0.05)).toLocaleString(undefined, { style: "currency", currency: "USD" }) })),
         el("button", { type: "button", class: "tv-link", id: "tv-pro-togli", onclick: () => azione(async () => {

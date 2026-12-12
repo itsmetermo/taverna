@@ -35,10 +35,11 @@ export async function stato() {
   const conto = await imp("tv_pro_conto", { mese, immagini: 0 });
   return { attivo: Boolean(chiave), servizio: await imp("tv_pro_servizio", ""), modello: await imp("tv_pro_modello", ""),
     finale: chiave ? chiave.slice(-4) : "", tetto: await imp("tv_pro_tetto", TETTO_PREDEFINITO),
+    base: await imp("tv_pro_base", true),
     immagini: conto.mese === mese ? conto.immagini : 0 };
 }
 
-export async function imposta({ chiave, servizio, modello, tetto } = {}) {
+export async function imposta({ chiave, servizio, modello, tetto, base } = {}) {
   if (chiave !== undefined) {
     const k = String(chiave).trim();
     await salva("tv_pro_chiave", k);
@@ -48,6 +49,12 @@ export async function imposta({ chiave, servizio, modello, tetto } = {}) {
   if (servizio && SERVIZI.includes(servizio)) await salva("tv_pro_servizio", servizio);
   if (typeof modello === "string") await salva("tv_pro_modello", modello.slice(0, 80));
   if (Number.isInteger(tetto) && tetto >= 0 && tetto <= 1000) await salva("tv_pro_tetto", tetto);
+  if (typeof base === "boolean") await salva("tv_pro_base", base);
+}
+
+/** La chiave si usa anche per copertine dei mondi e ritratti? (chiave presente e interruttore acceso) */
+export async function ancheBase() {
+  return Boolean(await imp("tv_pro_chiave", "")) && (await imp("tv_pro_base", true)) === true;
 }
 
 /** Errore leggibile dal giocatore, con il motivo più probabile secondo il codice HTTP. */
