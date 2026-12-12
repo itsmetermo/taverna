@@ -8,6 +8,7 @@ import partita from "./taverna-partita.js";
 import crea from "./taverna-crea.js";
 import { masterPronto, riquadroChiave } from "./taverna-chiave.js";
 import { riquadroPro } from "./taverna-pro.js";
+import { disponibile as suClaude } from "../taverna/disegno.js";
 
 /** Il router sostituisce il contenuto di main: un messaggio di errore resta dentro l'aspetto della Taverna. */
 function errore(main, e) {
@@ -42,7 +43,8 @@ export default async function taverna(main, parametri) {
   };
   const chiave = el("div");
   // ⚙: chiave del master (gratis) e, sotto, la chiave facoltativa del proprio servizio di immagini a pagamento.
-  const mostraImpostazioni = () => chiave.replaceChildren(riquadroChiave(() => {}), riquadroPro());
+  // Nella pagina su claude.ai i servizi esterni sono bloccati (le immagini le disegna Claude): lì niente riquadro pro.
+  const mostraImpostazioni = () => chiave.replaceChildren(riquadroChiave(() => {}), ...(suClaude() ? [] : [riquadroPro()]));
   if (!(await masterPronto())) chiave.replaceChildren(riquadroChiave(() => setTimeout(() => chiave.replaceChildren(), 1200)));
   main.append(el("div", { class: "tv" }, el("div", { class: "tv-colonna" },
     el("div", { class: "tv-riga", style: "justify-content:space-between;align-items:center" }, el("h1", {}, t("nav.taverna")),
