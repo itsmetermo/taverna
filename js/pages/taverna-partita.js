@@ -99,7 +99,7 @@ export default async function partita(main, id, avviaSubito = false) {
   function disegna() {
     const pg = p.giocatori[0];
     ritratto.replaceChildren(immagine(pg.ritratto || descrizioneRitratto(pg, p.mondo.stile),
-      { alt: "", iniziali: pg.nome.slice(0, 2), larghezza: 256, altezza: 256 }));
+      { alt: "", iniziali: pg.nome.slice(0, 2) }));
     disegnaStoria();
     const dadiLanciati = p.tiriInAttesa?.some((x) => x.risultato);
     barra.aggiorna({

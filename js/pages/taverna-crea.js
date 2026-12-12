@@ -60,12 +60,13 @@ const PASSO = {
         return;
       }
       eroe.style.aspectRatio = "";
-      eroe.replaceChildren(immagine(m.immagine, { alt: "", larghezza: 768, altezza: 840 }),
+      // Stessa misura di eroe e miniatura: una sola immagine per mondo. I mondi pronti hanno la copertina nell'app.
+      eroe.replaceChildren(immagine(m.immagine, { alt: "", larghezza: 768, altezza: 840, statica: m.copertina }),
         el("div", { class: "tv-velo" }, el("h2", {}, testo(m.nome)), el("p", {}, testo(m.descrizione))));
     };
     griglia.replaceChildren(...voci.map((m, i) => el("button", { class: "tv-carta", type: "button", "aria-pressed": String(!stato.nuovoMondo && stato.mondo?.id === m.id),
       "data-mondo": m.id, onclick: () => { stato.mondo = m; stato.nuovoMondo = false; stato.ridisegna(); } },
-      immagine(m.immagine, { alt: "", larghezza: 512, altezza: 680, genera: false }), el("span", { class: "tv-num" }, String(i + 1)),
+      immagine(m.immagine, { alt: "", larghezza: 768, altezza: 840, genera: false, statica: m.copertina }), el("span", { class: "tv-num" }, String(i + 1)),
       !stato.nuovoMondo && stato.mondo?.id === m.id ? el("span", { class: "tv-badge" }, t("taverna.crea.scelto")) : null,
       el("span", { class: "tv-nome" }, testo(m.nome)))),
       el("button", { class: "tv-carta", type: "button", id: "tv-crea-mondo", "aria-pressed": String(Boolean(stato.nuovoMondo)),
@@ -108,7 +109,7 @@ const PASSO = {
             Object.assign(stato, { pgSalvato: g, nome: g.nome, genere: g.genere, aspetto: g.aspetto, storia: g.storia, ritratto: g.ritratto,
               compagno: g.compagno ?? { tipo: "nessuno" } });
             stato.vai(PASSI.indexOf("classe"));
-          } }, immagine(g.ritratto || descrizioneRitratto(g), { alt: "", iniziali: g.nome.slice(0, 2), larghezza: 256, altezza: 256, genera: false }),
+          } }, immagine(g.ritratto || descrizioneRitratto(g), { alt: "", iniziali: g.nome.slice(0, 2), genera: false }),
           el("span", {}, g.nome, el("small", {}, g.classe?.nome ?? "")))))] : null);
   },
   nome(stato) {

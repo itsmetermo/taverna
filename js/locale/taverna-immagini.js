@@ -1,28 +1,27 @@
 /* Taverna: immagini della campagna ("Vedi", come in AI Dungeon) e scheda "Prompt".
    Con una chiave pro le scene si fanno col servizio a pagamento del giocatore (col ritratto del PG come riferimento
    per tenere lo stesso volto); senza chiave, o se il servizio pro non riesce, col servizio gratuito.
-   Ritratti e mondi restano sul servizio gratuito. */
+   Con l'interruttore in ⚙ la chiave vale anche per copertine e ritratti (immagini.js). */
 import * as db from "./db.js";
 import { gioca, leggiPartita, ErroreTaverna } from "./taverna.js";
 import { scriviPromptScena, personaggiInScena, componi, stileDi, FORMATI, INQUADRATURE } from "../taverna/prompt-immagine.js";
 import { scriviRitratto } from "../taverna/ritratto.js";
-import { seme, indirizzo, descrizioneRitratto } from "../taverna/immagini.js";
+import { seme, descrizioneRitratto, salvataPer } from "../taverna/immagini.js";
 import { immaginiSicure } from "../taverna/livelli.js";
 import * as pro from "../taverna/immagini-pro.js";
 
 const MAX_VERSIONI = 6;
 const testo = (v, max) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
-/** Ritratto del primo PG in scena, come riferimento per il servizio pro (se si scarica). */
+/** Ritratto del primo PG in scena, come riferimento per il servizio pro: quello già sul dispositivo (il tavolo lo mostra
+    sempre). Non si scarica di nuovo dal servizio gratuito: troverebbe il limite e il riferimento è facoltativo. */
 async function riferimento(p, v) {
   const pg = personaggiInScena(p, `${v.descrizione}\n${v.prompt}`).map((x) => p.giocatori.find((g) => g.nome === x.nome)).find(Boolean);
   if (!pg) return null;
   try {
-    const r = await fetch(indirizzo(pg.ritratto || descrizioneRitratto(pg, p.mondo.stile), { sicuro: immaginiSicure(p) }));
-    const b = r.ok ? await r.blob() : null;
-    return b?.type.startsWith("image/") ? b : null;
+    return await salvataPer(pg.ritratto || descrizioneRitratto(pg, p.mondo.stile), { sicuro: immaginiSicure(p) });
   } catch (e) {
-    console.warn("Taverna: ritratto di riferimento non scaricato", e);
+    console.warn("Taverna: ritratto di riferimento non letto", e);
     return null;
   }
 }
@@ -124,4 +123,5 @@ export const ROTTE = [
     return pro.stato();
   }],
   ["GET", /^\/api\/taverna-pro\/modelli$/, () => pro.modelli()],
+  ["POST", /^\/api\/taverna-pro\/prova$/, () => pro.prova()],
 ];

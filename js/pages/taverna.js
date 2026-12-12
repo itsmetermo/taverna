@@ -4,6 +4,7 @@ import { api } from "../api.js";
 import { el } from "../dom.js";
 import { t } from "../i18n.js";
 import { immagine, impostaSicuro } from "../taverna/immagini.js";
+import { immaginiSicure } from "../taverna/livelli.js";
 import partita from "./taverna-partita.js";
 import crea from "./taverna-crea.js";
 import { masterPronto, riquadroChiave } from "./taverna-chiave.js";
@@ -29,7 +30,7 @@ export default async function taverna(main, parametri) {
   const ricarica = async () => {
     const tutte = await api.get("/api/taverna");
     elenco.replaceChildren(...(tutte.length ? tutte.map((p) => el("li", { class: "tv-partita" },
-      immagine(p.ritratto || p.immagine || p.nome, { alt: "", iniziali: p.giocatori[0]?.slice(0, 2) ?? "", larghezza: 256, altezza: 256, genera: false }),
+      immagine(p.ritratto || p.immagine || p.nome, { alt: "", iniziali: p.giocatori[0]?.slice(0, 2) ?? "", genera: false, sicuro: immaginiSicure(p) }),
       el("a", { href: `#/taverna?id=${p.id}` }, el("strong", {}, p.nome),
         el("small", {}, [p.mondo, p.sistemaNome, `${t("taverna.round")} ${p.round}`].filter(Boolean).join(" · "))),
       el("button", { type: "button", "aria-label": t("modulo.elimina"), onclick: async (e) => {

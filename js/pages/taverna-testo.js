@@ -57,7 +57,7 @@ export function mossa(nome, azione, p, tiro, regole) {
   const pg = p.giocatori.find((g) => g.nome === nome) ?? p.giocatori[0];
   const attributo = tiro ? regole.attributi.find((a) => a.id === tiro.attributo) : null;
   return el("div", { class: "tv-mossa" },
-    immagine(pg.ritratto || descrizioneRitratto(pg, p.mondo.stile), { alt: "", iniziali: pg.nome.slice(0, 2), larghezza: 256, altezza: 256, genera: false }),
+    immagine(pg.ritratto || descrizioneRitratto(pg, p.mondo.stile), { alt: "", iniziali: pg.nome.slice(0, 2), genera: false }),
     el("div", {},
       el("div", { class: "tv-chi" }, el("span", {}, nome),
         tiro ? el("span", { class: classeEsito(tiro.esito) }, t(`taverna.esito.${tiro.esito}`)) : null),

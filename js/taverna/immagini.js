@@ -1,19 +1,16 @@
-/* Taverna: generatore di immagini gratuito per mondi e ritratti.
-   Nell'app: Pollinations (senza chiave). Nella pagina pubblicata su claude.ai (immagini esterne bloccate):
-   illustrazioni disegnate da Claude in SVG (disegno.js). Finché l'immagine non arriva si vede un paesaggio di ripiego. */
+/* Taverna: immagini di mondi, ritratti e scene.
+   Copertine dei mondi pronti: comprese nell'app (sistemi/taverna/copertine), subito e senza rete.
+   Il resto: con la chiave del giocatore (interruttore in ⚙) copertine e ritratti col servizio pro, una volta sola;
+   altrimenti il servizio gratuito (immagini-gratis.js: una alla volta, solo risposte buone, salvate sul dispositivo).
+   Nella pagina pubblicata su claude.ai (immagini esterne bloccate): illustrazioni disegnate da Claude in SVG (disegno.js).
+   Finché l'immagine non arriva si vede un paesaggio di ripiego. */
 import * as disegno from "./disegno.js";
 import * as db from "../locale/db.js";
 import * as pro from "./immagini-pro.js";
+import { risorsa } from "../risorse.js";
+import { chiedi, impronta, inMemoria, mostra, ricorda, salvata } from "./immagini-gratis.js";
 
 const BASE = "https://image.pollinations.ai/prompt/";
-const PAUSA_MS = 46000; // il servizio gratuito senza account dà 1 immagine ogni 45 secondi: una alla volta, con pausa
-const RIPROVA_MS = 16000;
-const ATTESA_MAX_MS = 25000;
-const coda = [];
-const pronte = new Set(); // indirizzi già arrivati: si mostrano subito, senza rifare la coda
-let occupato = false;
-let falliti = 0;
-let bloccato = false; // la rete non arriva al servizio (tre errori di fila): da qui in poi solo illustrazioni SVG
 let sicuroDiBase = true; // filtro del servizio acceso, tranne nelle pagine di una partita per adulti
 
 /** La pagina di una partita dice se le immagini passano dal filtro (Bambini e Ragazzi sì, Adulti no). */
@@ -35,8 +32,12 @@ export function indirizzo(descrizione, { variante = 0, seme: semeFisso, larghezz
   const [l, a] = larghezza && altezza ? [larghezza, altezza] : /portrait/i.test(testo) ? [1024, 1024] : [1024, 1152];
   const s = Number.isInteger(semeFisso) ? semeFisso : seme(testo) + variante;
   const enhance = migliora ?? testo.length < 120;
-  return `${BASE}${encodeURIComponent(testo)}?width=${l}&height=${a}&seed=${s}&nologo=true&enhance=${enhance}&model=flux${sicuro ? "&safe=true" : ""}&v=2`; // v=2: indirizzi nuovi, così non torna il cartello "Free limit" rimasto in cache
+  // v=2: gli stessi indirizzi usati finora, così le immagini già nella cache del browser arrivano subito.
+  return `${BASE}${encodeURIComponent(testo)}?width=${l}&height=${a}&seed=${s}&nologo=true&enhance=${enhance}&model=flux${sicuro ? "&safe=true" : ""}&v=2`;
 }
+
+const chiaveGratis = (descrizione, opzioni) => `gratis-${impronta(indirizzo(descrizione, opzioni))}`;
+const chiavePro = (descrizione, sicuro = sicuroDiBase) => `base-${impronta(`${descrizione}|${sicuro ? 1 : 0}`)}`;
 
 /** Illustrazione di ripiego: cielo sfumato, montagne e iniziali, colori presi dal testo. */
 export function ripiego(testo, { iniziali = "" } = {}) {
@@ -54,76 +55,68 @@ export function ripiego(testo, { iniziali = "" } = {}) {
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
 
-function prossima() {
-  if (occupato) return;
-  // Le immagini tolte dalla pagina nel frattempo (pagina ridisegnata) non si chiedono più.
-  while (coda.length && !coda[0].img.isConnected) coda.shift();
-  if (!coda.length) return;
-  occupato = true;
-  const voce = coda.shift();
-  const { img, src, tentativi } = voce;
-  if (pronte.has(src)) { img.src = src; occupato = false; prossima(); return; }
-  let finito = false;
-  // Pausa solo dopo una richiesta vera al servizio (le immagini già in cache del browser arrivano subito).
-  const inizio = Date.now();
-  const fine = () => { if (finito) return; finito = true; clearTimeout(limite); occupato = false; setTimeout(prossima, Date.now() - inizio < 300 ? 0 : PAUSA_MS); };
-  const vera = new Image();
-  const limite = setTimeout(() => { vera.src = ""; vera.onerror?.(); }, ATTESA_MAX_MS);
-  vera.onload = () => { pronte.add(src); falliti = 0; img.src = src; img.classList.add("tv-img-pronta"); fine(); };
-  vera.onerror = () => {
-    if (finito) return;
-    falliti += 1;
-    if (falliti >= 3) bloccato = true;
-    // Forse troppe richieste: si riprova una volta più tardi.
-    if (tentativi < 1 && !bloccato) setTimeout(() => { coda.push({ ...voce, tentativi: tentativi + 1 }); prossima(); }, RIPROVA_MS);
-    fine();
-  };
-  vera.src = src;
-}
-
-/** <img> che mostra subito l'illustrazione di ripiego e poi, se arriva, l'immagine generata. */
-export function immagine(descrizione, { classe = "", alt = "", iniziali = "", genera = true, ...opzioni } = {}) {
+/** <img> che mostra subito l'illustrazione di ripiego e poi, appena arriva, l'immagine vera.
+    statica: copertina compresa nell'app. genera: false = miniatura (dopo le immagini grandi; su claude.ai solo se già disegnata). */
+export function immagine(descrizione, { classe = "", alt = "", iniziali = "", genera = true, statica = "", ...opzioni } = {}) {
   const img = document.createElement("img");
   img.className = `tv-img ${classe}`.trim();
   img.alt = alt;
   img.decoding = "async";
   img.src = ripiego(descrizione, { iniziali });
-  if (opzioni.file) {
-    // Immagine del servizio pro, salvata sul dispositivo. Se non c'è più (backup ripristinato), si rifà col servizio gratuito.
-    db.leggi("file", opzioni.file).catch(() => null).then((b) => {
-      if (b instanceof Blob) {
-        const url = URL.createObjectURL(b);
-        img.addEventListener("load", () => URL.revokeObjectURL(url), { once: true });
-        img.src = url;
-        img.classList.add("tv-img-pronta");
-      } else if (descrizione && !bloccato) {
-        const { file, ...resto } = opzioni;
-        coda.push({ img, src: indirizzo(descrizione, resto), tentativi: 0 });
-        prossima();
-      }
-    });
-  } else if (descrizione && disegno.disponibile()) {
-    // Pagina su claude.ai: disegno di Claude (genera: false = solo se già disegnato prima, per non spendere chiamate).
-    disegno.illustrazione(seme(descrizione), descrizione, { larghezza: opzioni.larghezza ?? 400, altezza: opzioni.altezza ?? 400, genera })
-      .then((uri) => { if (uri) { img.src = uri; img.classList.add("tv-img-pronta"); } });
-  } else if (descrizione) {
-    conChiave(img, descrizione, opzioni).then((fatto) => { if (!fatto) gratuita(img, descrizione, opzioni); });
+  if (statica) {
+    // Se il file mancasse si torna alla generazione.
+    img.addEventListener("error", () => {
+      img.classList.remove("tv-img-pronta");
+      img.src = ripiego(descrizione, { iniziali });
+      carica(img, descrizione, opzioni, genera);
+    }, { once: true });
+    img.src = risorsa(statica);
+    img.classList.add("tv-img-pronta");
+    return img;
   }
+  carica(img, descrizione, opzioni, genera);
   return img;
 }
 
-function gratuita(img, descrizione, opzioni) {
-  if (bloccato) return;
-  const src = indirizzo(descrizione, opzioni);
-  if (pronte.has(src)) img.src = src;
-  else { coda.push({ img, src, tentativi: 0 }); setTimeout(prossima, 0); }
+function carica(img, descrizione, opzioni, genera) {
+  if (!descrizione) return;
+  if (opzioni.file) {
+    // Immagine del servizio pro, salvata sul dispositivo. Se non c'è più (backup ripristinato), si rifà col servizio gratuito.
+    const { file, ...resto } = opzioni;
+    salvata(file).then((b) => (b ? mostra(img, b) : gratuita(img, descrizione, resto, genera === false ? 0 : 1)))
+      .catch((e) => console.warn("Taverna: immagine non caricata", e));
+    return;
+  }
+  if (disegno.disponibile()) {
+    // Pagina su claude.ai: disegno di Claude (genera: false = solo se già disegnato prima, per non spendere chiamate).
+    disegno.illustrazione(seme(descrizione), descrizione, { larghezza: opzioni.larghezza ?? 400, altezza: opzioni.altezza ?? 400, genera })
+      .then((uri) => { if (uri) { img.src = uri; img.classList.add("tv-img-pronta"); } });
+    return;
+  }
+  // Pagina ridisegnata: se l'immagine è già in memoria si vede subito, senza sfarfallio.
+  const giaPro = inMemoria(chiavePro(descrizione, opzioni.sicuro));
+  if (giaPro) {
+    mostra(img, giaPro);
+    return;
+  }
+  const giaGratis = inMemoria(chiaveGratis(descrizione, opzioni));
+  if (giaGratis) mostra(img, giaGratis);
+  conChiave(img, descrizione, opzioni, genera)
+    .then((fatto) => (fatto ? null : gratuita(img, descrizione, opzioni, genera === false ? 0 : 1)))
+    .catch((e) => console.warn("Taverna: immagine non caricata", e));
 }
 
-function mostra(img, blob) {
-  const url = URL.createObjectURL(blob);
-  img.addEventListener("load", () => URL.revokeObjectURL(url), { once: true });
-  img.src = url;
-  img.classList.add("tv-img-pronta");
+async function gratuita(img, descrizione, opzioni, priorita) {
+  const src = indirizzo(descrizione, opzioni);
+  const chiave = `gratis-${impronta(src)}`;
+  const b = await salvata(chiave);
+  if (b) mostra(img, b);
+  else chiedi(img, src, chiave, priorita);
+}
+
+/** Immagine già salvata sul dispositivo per questa descrizione (pro o gratuita), per esempio il ritratto di riferimento. */
+export async function salvataPer(descrizione, opzioni = {}) {
+  return (await salvata(chiavePro(descrizione, opzioni.sicuro))) ?? salvata(chiaveGratis(descrizione, opzioni));
 }
 
 // Copertine e ritratti con la chiave del giocatore: una sola immagine per soggetto (miniatura e scheda grande
@@ -132,29 +125,48 @@ const inCorso = new Map();
 let codaPro = Promise.resolve();
 let chiaveGuasta = false; // la chiave ha già fallito (es. fatturazione non attiva): per questa sessione solo gratuito
 
-async function conChiave(img, descrizione, { sicuro = sicuroDiBase, larghezza, altezza } = {}) {
+/** Chiave nuova, o prova riuscita nel riquadro ⚙: si torna a usarla subito, senza ricaricare la pagina. */
+export function ripristinaChiave() {
+  chiaveGuasta = false;
+}
+
+// Errori che dicono che la chiave non funziona del tutto (non un prompt rifiutato o un servizio momentaneamente giù).
+const guasto = (e) => !e?.stato || [401, 402, 403, 429].includes(e.stato);
+
+async function conChiave(img, descrizione, { sicuro = sicuroDiBase, larghezza, altezza } = {}, genera = true) {
   let attiva = false;
   try { attiva = await pro.ancheBase(); } catch (e) { console.warn("Impostazioni delle immagini pro non leggibili", e); }
   if (!attiva || chiaveGuasta) return false;
-  const chiave = `base-${seme(`${descrizione}|${sicuro ? 1 : 0}`)}`;
-  const salvata = await db.leggi("file", chiave).catch(() => null);
-  if (salvata instanceof Blob) { mostra(img, salvata); return true; }
+  const chiave = chiavePro(descrizione, sicuro);
+  const gia = await salvata(chiave);
+  if (gia) { mostra(img, gia); return true; }
+  // Le miniature (genera: false) non fanno mai spendere: usano un'immagine pro solo se c'è già.
+  if (genera === false) return false;
   if (!inCorso.has(chiave)) {
+    const imgs = new Set();
     const lavoro = codaPro.then(async () => {
+      // Se nel frattempo la chiave ha già fallito, niente altre richieste a vuoto.
+      if (chiaveGuasta) throw new Error("la chiave per le immagini non funziona in questa sessione");
+      // Pagina già cambiata: nessuno vedrebbe l'immagine, non si paga.
+      if (![...imgs].some((i) => i.isConnected)) throw Object.assign(new Error("immagine non più nella pagina"), { saltata: true });
       const { blob } = await pro.genera({ prompt: `${descrizione}, no text, no watermark`, larghezza: larghezza ?? 1024, altezza: altezza ?? 1152, sicuro });
+      ricorda(chiave, blob);
       await db.scriviGrezzo("file", blob, chiave);
       return blob;
     });
     codaPro = lavoro.catch(() => {});
-    inCorso.set(chiave, lavoro);
+    inCorso.set(chiave, { lavoro, imgs });
     // L'errore lo gestisce chi aspetta il lavoro (qui sotto): questa catena serve solo a togliere la voce.
     lavoro.then(() => inCorso.delete(chiave), () => inCorso.delete(chiave));
   }
+  const attesa = inCorso.get(chiave);
+  attesa.imgs.add(img);
   try {
-    mostra(img, await inCorso.get(chiave));
+    mostra(img, await attesa.lavoro);
     return true;
   } catch (e) {
-    chiaveGuasta = true;
+    if (e?.saltata) return false;
+    if (guasto(e)) chiaveGuasta = true;
     console.warn("Immagine con la chiave non riuscita, uso il servizio gratuito:", e.message);
     return false;
   }

@@ -35,7 +35,7 @@ export async function stato() {
   const conto = await imp("tv_pro_conto", { mese, immagini: 0 });
   return { attivo: Boolean(chiave), servizio: await imp("tv_pro_servizio", ""), modello: await imp("tv_pro_modello", ""),
     finale: chiave ? chiave.slice(-4) : "", tetto: await imp("tv_pro_tetto", TETTO_PREDEFINITO),
-    base: await imp("tv_pro_base", true),
+    base: await imp("tv_pro_base", true), errore: await imp("tv_pro_errore", null),
     immagini: conto.mese === mese ? conto.immagini : 0 };
 }
 
@@ -45,6 +45,7 @@ export async function imposta({ chiave, servizio, modello, tetto, base } = {}) {
     await salva("tv_pro_chiave", k);
     await salva("tv_pro_servizio", k ? servizio || riconosci(k) : "");
     await salva("tv_pro_modello", "");
+    await salva("tv_pro_errore", null);
   }
   if (servizio && SERVIZI.includes(servizio)) await salva("tv_pro_servizio", servizio);
   if (typeof modello === "string") await salva("tv_pro_modello", modello.slice(0, 80));
@@ -62,7 +63,9 @@ async function errore(servizio, r) {
   let dettaglio = "";
   try { const j = await r.json(); dettaglio = j?.error?.message ?? j?.message ?? j?.error ?? ""; } catch { /* corpo non JSON */ }
   const nome = { gemini: "Google", openai: "OpenAI", pollinations: "Pollinations" }[servizio];
+  const pianoGratuito = servizio === "gemini" && /free_tier|limit: ?0\b/i.test(String(dettaglio));
   const motivo = r.status === 401 || r.status === 403 ? "chiave non valida o senza permesso"
+    : pianoGratuito ? "la chiave è del piano gratuito: Google crea immagini solo con la fatturazione attiva sul progetto"
     : r.status === 429 ? (servizio === "gemini" ? "quota finita o fatturazione non attiva (le immagini di Google sono a pagamento)" : "troppe richieste o credito finito")
       : r.status === 402 ? "credito finito" : r.status === 400 ? "richiesta rifiutata (spesso per i filtri del servizio)" : `errore ${r.status}`;
   const e = new Error(`${nome}: ${motivo}${dettaglio ? ` — ${String(dettaglio).slice(0, 200)}` : ""}`);
@@ -178,8 +181,27 @@ export async function modelli() {
   }
 }
 
-/** Genera un'immagine col servizio pro. opzioni: { prompt, larghezza, altezza, seme, sicuro, riferimento (Blob) }. */
+/** Genera un'immagine col servizio pro. opzioni: { prompt, larghezza, altezza, seme, sicuro, riferimento (Blob) }.
+    L'ultimo errore resta nelle impostazioni, così il riquadro ⚙ dice perché la chiave non funziona. */
 export async function genera(opzioni) {
+  try {
+    const esito = await generaDavvero(opzioni);
+    await salva("tv_pro_errore", null);
+    return esito;
+  } catch (e) {
+    await salva("tv_pro_errore", { quando: new Date().toISOString(), messaggio: String(e?.message ?? e).slice(0, 400) })
+      .catch((x) => console.warn("Taverna: errore delle immagini pro non salvato", x));
+    throw e;
+  }
+}
+
+/** Prova della chiave dal riquadro ⚙: una piccola immagine vera (si conta come le altre). */
+export async function prova() {
+  const { servizio, modello } = await genera({ prompt: "a small red apple on a wooden table, simple illustration", larghezza: 512, altezza: 512, sicuro: true });
+  return { servizio, modello };
+}
+
+async function generaDavvero(opzioni) {
   const chiave = await imp("tv_pro_chiave", "");
   const servizio = await imp("tv_pro_servizio", "");
   if (!chiave || !SERVIZI.includes(servizio)) throw new Error("Nessuna chiave per le immagini pro: aggiungila nelle impostazioni ⚙");

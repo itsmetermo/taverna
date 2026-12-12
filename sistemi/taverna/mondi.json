@@ -16,6 +16,7 @@
   },
   "stile": "warm medieval fantasy oil painting",
   "immagine": "old timber inn on a hill at sunset, warm windows, smoke from the chimney, dramatic clouds, fantasy oil painting",
+  "copertina": "/sistemi/taverna/copertine/crocevia.webp",
   "fasce": [
    "bambini",
    "ragazzi",
@@ -39,6 +40,7 @@
   },
   "stile": "epic high fantasy oil painting",
   "immagine": "huge dragon flying over green mountain valley, riders on horses below, epic high fantasy oil painting",
+  "copertina": "/sistemi/taverna/copertine/valdoria.webp",
   "fasce": [
    "bambini",
    "ragazzi",
@@ -65,7 +67,8 @@
    "en": "The PC wakes under the great oak of the Firefly Wood: it is dark, the fireflies are gone and a fox wearing glasses asks for help."
   },
   "stile": "whimsical storybook watercolor illustration, warm magical light",
-  "immagine": "enchanted forest at night with glowing fireflies, giant friendly oak tree with a door, talking animals, storybook watercolor illustration"
+  "immagine": "enchanted forest at night with glowing fireflies, giant friendly oak tree with a door, talking animals, storybook watercolor illustration",
+  "copertina": "/sistemi/taverna/copertine/bosco-lucciole.webp"
  },
  {
   "id": "arcipelago-draghetti",
@@ -87,7 +90,8 @@
    "en": "The PC lands their balloon on the Royal Nest isle just as the keeper finds the eggs were blown away by the storm."
   },
   "stile": "bright colorful storybook illustration, soft clouds, cheerful",
-  "immagine": "floating sky islands with waterfalls, hot air balloons, cute baby dragons flying, bright colorful storybook illustration"
+  "immagine": "floating sky islands with waterfalls, hot air balloons, cute baby dragons flying, bright colorful storybook illustration",
+  "copertina": "/sistemi/taverna/copertine/arcipelago-draghetti.webp"
  },
  {
   "id": "codice-astrale",
@@ -106,6 +110,7 @@
   },
   "stile": "anime fantasy illustration",
   "immagine": "glowing blue digital tower in the clouds with floating numbers, lone hero in cloak, anime fantasy illustration",
+  "copertina": "/sistemi/taverna/copertine/codice-astrale.webp",
   "fasce": [
    "ragazzi",
    "adulti"
@@ -128,6 +133,7 @@
   },
   "stile": "dark fantasy painting, cold blue tones",
   "immagine": "two rival swordsmen facing each other in a snowy night, giant sword between them, dark castle, dark fantasy painting",
+  "copertina": "/sistemi/taverna/copertine/ferro-cenere.webp",
   "fasce": [
    "ragazzi",
    "adulti"
@@ -150,6 +156,7 @@
   },
   "stile": "golden age of piracy painting",
   "immagine": "pirate captain with saber on ship deck at golden sunset, rigging and sails, dramatic adventure painting",
+  "copertina": "/sistemi/taverna/copertine/corona-sale.webp",
   "fasce": [
    "ragazzi",
    "adulti"
@@ -172,6 +179,7 @@
   },
   "stile": "1920s cosmic horror painting, muted colors",
   "immagine": "old observatory on a foggy cliff at night, strange stars, 1920s cosmic horror painting",
+  "copertina": "/sistemi/taverna/copertine/stelle-mute.webp",
   "fasce": [
    "adulti"
   ]
@@ -193,6 +201,7 @@
   },
   "stile": "cyberpunk neon digital painting",
   "immagine": "rainy cyberpunk megacity street with neon signs and towering skyscrapers, digital painting",
+  "copertina": "/sistemi/taverna/copertine/neon-abisso.webp",
   "fasce": [
    "adulti"
   ]
